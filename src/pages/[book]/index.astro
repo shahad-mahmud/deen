@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import MtWarning from "../../components/MtWarning.astro";
-import { loadBooks, type Book } from "../../lib/books";
+import { loadBooks, source, type Book } from "../../lib/books";
 import { bnNum } from "../../lib/render";
 
 export function getStaticPaths() {
@@ -9,7 +9,7 @@ export function getStaticPaths() {
 }
 
 const { book } = Astro.props as { book: Book };
-const turath = `https://app.turath.io/book/${book.id}`;
+const src = source(book);
 const base = `/${book.id}`;
 const done = (c: Book["chapters"][number]) => c.segments.filter((s) => s.bn != null).length;
 ---
@@ -22,7 +22,7 @@ const done = (c: Book["chapters"][number]) => c.segments.filter((s) => s.bn != n
     {book.note_bn && <p class="note">{book.note_bn}</p>}
     <MtWarning />
     <p class="note">
-      মূল কিতাব: <a href={turath}>তুরাসে দেখুন</a>{book.translated.size < book.total && ` · অনুবাদ চলছে: ${bnNum(book.translated.size)}/${bnNum(book.total)} পৃষ্ঠা`}
+      {book.video ? "আরবি আলোচনার লিখিত রূপ (ট্রান্সক্রিপ্ট) ও তার অনুবাদ। " : "মূল কিতাব: "}<a href={src.href}>{src.label}</a>{book.translated.size < book.total && ` · অনুবাদ চলছে: ${bnNum(book.translated.size)}/${bnNum(book.total)} পৃষ্ঠা`}
     </p>
     <p class="actions">
       <a id="resume" class="btn primary" data-book={book.id} hidden href="#">আগের জায়গা থেকে পড়ুন → <small></small></a>
