@@ -45,6 +45,7 @@ header.top a{text-decoration:none;font-weight:700}
 .chtitle{max-width:var(--col);margin-inline:auto}
 blockquote{margin:1.2em 0;padding:.2em 0;padding-inline-start:1.1em;border-inline-start:3px dotted var(--muted)}
 blockquote strong{font-weight:inherit}
+blockquote .q{display:block;margin-bottom:.3em}
 blockquote em{font-style:normal;color:var(--muted);font-size:.92em}
 .pmark{display:block;max-width:var(--col);margin:.6em auto .2em;font-size:.75rem;color:var(--muted);text-decoration:none;font-family:system-ui,sans-serif;scroll-margin-top:12px}
 .pmark::after{content:"";display:inline-block;width:40px;border-top:1px dotted var(--muted);vertical-align:middle;margin-inline-start:6px}

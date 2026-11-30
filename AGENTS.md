@@ -15,16 +15,16 @@ When asked to translate more than a few pages (e.g. "translate 6848 pages 51–1
    - **Headings:** one `## ` per Arabic `## ` that is a real heading (not a hadith or verse Turath marked as a title; see `docs/TRANSLATING.md`), in order, plus one for each table-of-contents heading the Arabic leaves unmarked (rule 16, `meta.json` `headings`). No other `#` headings.
    - **Hadith numbers:** they match the Arabic, in Bangla digits (rule 15).
    - **Sources:** every hadith source or collection in the Bangla is named in the Arabic on that page, and every one named in the Arabic is in the Bangla (rule 4).
-   - **Quran:** every `﴿ … ﴾` is an ayah quote block. A `*(সূরা …)*` reference appears only where the reviewer is certain of it.
-   - **Leftovers:** no untranslated Arabic and no `⦗n⦘` page numbers. No "here is the translation" text, introductions or closing lines.
+   - **Quran and duas:** every `﴿ … ﴾` is an ayah quote block that starts with the Arabic ayah line. Every dua or dhikr the reader is meant to say has its Arabic line with full tashkeel (rule 3a). A `*(সূরা …)*` reference appears only where the reviewer is certain of it.
+   - **Leftovers:** no untranslated Arabic (except the Arabic ayah and dua lines of rules 3 and 3a) and no `⦗n⦘` page numbers. No "here is the translation" text, introductions or closing lines.
    - **Format and terms:** only the allowed markdown, honorifics as in rule 5, conventional Islamic terms (rules 7 and 11; no ঈশ্বর or স্বর্গ), and `…` at page-break fragments.
    - **Length:** pages whose Bangla is much shorter or longer than usual for the Arabic. These often hide a skipped passage, or text that belongs to the previous or next page.
 
    **b. Meaning audit.** It reads every `bn` page alongside its `ar` page, sentence by sentence:
    - **Correctness:** nothing skipped, shortened, softened or added. Every narrator in each chain is present.
    - **Misinterpretation:** sentences whose meaning has changed, such as a lost negation, the wrong subject or speaker, a ruling or grading made stronger or weaker than the Arabic (e.g. `واهية` = very weak, not just weak), or a scholar's view presented as the author's. It also checks who narrated from whom in a chain.
-   - **Quran:** the meaning matches the ayah, and each reference names the right surah and ayah number. If it is not certain, it flags the reference for removal.
-   - **Hadith:** the wording is close. The author's notes on where a hadith is recorded are read correctly (which book, which chapter, from which narrator). Sources follow rule 4, e.g. `الصحيحين` / `متفق عليه` = সহিহ বুখারি ও সহিহ মুসলিম and `في السنن` = সুনান গ্রন্থসমূহ.
+   - **Quran:** the Arabic line is the exact mushaf text with full tashkeel and covers the words the author quotes, the meaning matches the ayah, and each reference names the right surah and ayah number. If it is not certain, it flags the reference for removal.
+   - **Hadith and duas:** the wording is close. Each dua's Arabic line matches the book's wording, and its tashkeel is correct. The author's notes on where a hadith is recorded are read correctly (which book, which chapter, from which narrator). Sources follow rule 4, e.g. `الصحيحين` / `متفق عليه` = সহিহ বুখারি ও সহিহ মুসলিম and `في السنن` = সুনান গ্রন্থসমূহ.
    - **Other books and people:** names of scholars, Companions, books and places are rendered correctly and consistently with earlier pages.
 4. **Fix, then verify.** Check each finding against the Arabic, then apply the fixes (or send them back to the translating subagent). Then run `npm test && npm run build`.
 5. **Next batch.** Start it only after the previous batch is fixed, because each batch continues from the previous batch's last page.

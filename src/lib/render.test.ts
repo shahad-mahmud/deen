@@ -23,4 +23,11 @@ test("renderBlocks decodes source entities instead of escaping them twice", () =
   assert.equal(renderBlocks("قال: &quot;لا&quot; &lt;x&gt;"), "<p>قال: &quot;لا&quot; &lt;x&gt;</p>");
 });
 
+test("renderBlocks sets an Arabic ayah or dua line in a quote right-to-left", () => {
+  assert.equal(
+    renderBlocks('> ﴿وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ﴾\n> "আর যখন আমি অসুস্থ হই"'),
+    '<blockquote><span class="ar q" lang="ar" dir="rtl">﴿وَإِذَا مَرِضْتُ فَهُوَ يَشْفِينِ﴾</span>&quot;আর যখন আমি অসুস্থ হই&quot;</blockquote>',
+  );
+});
+
 test("bnNum", () => assert.equal(bnNum(234), "২৩৪"));
