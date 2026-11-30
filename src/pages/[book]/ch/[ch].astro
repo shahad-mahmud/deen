@@ -16,6 +16,7 @@ export function getStaticPaths() {
 
 const { book, chapter } = Astro.props as { book: Book; chapter: Chapter };
 const base = `/${book.id}`;
+const clock = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; // video time of a transcript part
 const total = book.chapters.length;
 const title = chapter.title_bn ?? chapter.title_ar;
 const pages = chapter.segments.map((s) => s.page);
@@ -43,8 +44,8 @@ const pager = {
   {chapter.no === 1 && <h2 class="chtitle">{title}</h2>}
   {chapter.segments.map((s) => (
     <div class="segment">
-      <a class="pmark" id={`p-${s.page}`} href={`${base}/${s.page}/`} title="এই পৃষ্ঠা আলাদাভাবে, তুরাসের লিংকসহ">
-        পৃ. {bnNum(printed(s.page) ?? s.page)}
+      <a class="pmark" id={`p-${s.page}`} href={`${base}/${s.page}/`} title={book.video ? "এই অংশ আলাদাভাবে, ভিডিওর লিংকসহ" : "এই পৃষ্ঠা আলাদাভাবে, তুরাসের লিংকসহ"}>
+        {book.times ? bnNum(clock(book.times[s.page - 1])) : `পৃ. ${bnNum(printed(s.page) ?? s.page)}`}
       </a>
       <div class="cols">
         <section class="text" lang="bn">

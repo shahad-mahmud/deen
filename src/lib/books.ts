@@ -1,13 +1,13 @@
 // Reads content/<id>/ at build time. Layout is documented in README.md.
 import fs from "node:fs";
 import path from "node:path";
-import { buildChapters, flatToc, type Chapter } from "./chapters";
+import { buildChapters, flatToc, type Chapter } from "./chapters.ts";
 
 const CONTENT = path.resolve("content");
 
 export type Heading = { title: string; level: number; page: number }; // page = 1-based Turath page index
 export type Book = {
-  id: number;
+  id: number | string; // Turath book id, or "yt-<YouTube id>" for a video
   name: string;
   author: string;
   printed_pages: (number | null)[];
@@ -16,6 +16,8 @@ export type Book = {
   author_bn?: string;
   note_bn?: string;
   added?: string; // YYYY-MM-DD the book was added to the site (book.json); drives "recently added"
+  video?: string; // book.json: YouTube link of a talk; ar/ is then its transcript, not a Turath book
+  times?: number[]; // meta.json, videos only: second in the video where each page starts
   total: number;
   translated: Set<number>;
   dir: string;
@@ -49,6 +51,13 @@ export function loadBooks(): Book[] {
       for (const c of book.chapters) for (const s of c.segments) if (!book.chapterOfPage.has(s.page)) book.chapterOfPage.set(s.page, c.no);
       return book;
     });
+}
+
+// Where the Arabic comes from: the Turath book, or the video (at the page's time when known).
+export function source(b: Book, n?: number): { href: string; label: string } {
+  if (!b.video) return { href: `https://app.turath.io/book/${b.id}${n ? `?page=${n}` : ""}`, label: n ? "তুরাসে মূল পাঠ" : "তুরাসে মূল কিতাব" };
+  const t = n ? b.times?.[n - 1] : undefined;
+  return { href: t ? `${b.video}${b.video.includes("?") ? "&" : "?"}t=${t}s` : b.video, label: n ? "ভিডিওতে এই অংশ" : "YouTube-এ ভিডিও দেখুন" };
 }
 
 export const readAr = (b: Book, n: number) => read(path.join(b.dir, "ar", `${pad(n)}.txt`));
