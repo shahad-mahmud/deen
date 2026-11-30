@@ -13,11 +13,12 @@ Translate classical Arabic Islamic texts into modern, fluent Bangla that reads n
 - **Short, readable paragraphs** separated by a blank line. The Arabic is one long run-on block; split it into paragraphs wherever the topic or speaker changes (opening praise, a new point, each ayah, each hadith, the author's explanation after it).
 - An Arabic line starting with `## ` is a chapter heading. Translate it as a `## ` line too. **Use `## ` only for these lines: exactly one `## ` per Arabic `## `, in the same order, and no other `#`/`###` headings anywhere.** The site uses them to split chapters and to build the Bangla table of contents; an extra or missing heading makes that page fall back to the Arabic title. When the author introduces distinct numbered types or sub-sections inline (e.g. শিরকের প্রথম প্রকার / দ্বিতীয় প্রকার), you may add a short `**bold**` subheading line on its own paragraph to make it scannable.
 - **Not every `## ` is a heading.** In some hadith books (e.g. 8207, 13113), Turath marks the hadith text itself, or a line of poetry, as a title. You can tell because the `## ` line is glued to the chain above it (no blank line before it), often cuts a sentence in half, and the book's table of contents is just the opening words of each hadith. Translate that text as part of the hadith's quote block, never as `## `.
-- **Quran ayat** go in their own quote block: the Bangla meaning in quotes (not bold), then the reference in italics. Put the sentence that introduces the ayah ("আল্লাহ তাআলা বলেন:") as its own paragraph just before it:
+- **Quran ayat** go in their own quote block: first the Arabic ayah in `﴿ … ﴾` on its own line, then the Bangla meaning in quotes (not bold), then the reference in italics. Put the sentence that introduces the ayah ("আল্লাহ তাআলা বলেন:") as its own paragraph just before it:
 
   ```markdown
   মহান আল্লাহ ... ক্ষমা করে দেবেন। আল্লাহ তাআলা বলেন:
 
+  > ﴿إِن تَجْتَنِبُوا۟ كَبَآئِرَ مَا تُنْهَوْنَ عَنْهُ نُكَفِّرْ عَنكُمْ سَيِّـَٔاتِكُمْ وَنُدْخِلْكُم مُّدْخَلًا كَرِيمًا﴾
   > "তোমাদেরকে যেসব বড় গুনাহ থেকে নিষেধ করা হয়েছে, তোমরা যদি সেগুলো থেকে বেঁচে থাকো, তবে আমি তোমাদের (ছোট) পাপগুলো মোচন করে দেব এবং তোমাদেরকে সম্মানজনক স্থানে (জান্নাতে) প্রবেশ করাব।" *(সূরা আন-নিসা: ৩১)*
 
   এই আয়াতের মাধ্যমে ...
@@ -44,7 +45,14 @@ See [`content/6848/bn/0001.md`](../content/6848/bn/0001.md) for a complete examp
 
 1. **Translate everything on the page, faithfully.** Do not skip, shorten, summarise or soften anything.
 2. **Pages break mid-sentence.** If the page starts or ends mid-sentence, translate the fragment as it is and mark the break with `…`.
-3. **Quran verses** appear in `﴿ … ﴾` in the Arabic. Give the Bangla *meaning* in the quote-block format above. Add the reference `*(সূরা <নাম>: <আয়াত নং>)*` only if you are certain of it. Follow established Bangla translations of the meaning (e.g. Islamic Foundation, Bayan Foundation style).
+3. **Quran verses** appear in `﴿ … ﴾` in the Arabic. Give the Arabic ayah and then the Bangla *meaning*, in the quote-block format above. The Arabic must be the exact Quran text with full tashkeel, as in the mushaf, even when the book quotes it without vowels; quote only the words the author quotes. Add the reference `*(সূরা <নাম>: <আয়াত নং>)*` only if you are certain of it. Follow established Bangla translations of the meaning (e.g. Islamic Foundation, Bayan Foundation style).
+3a. **Duas and adhkar** (a supplication or dhikr the reader is meant to say, e.g. `اللهم رب الناس أذهب البأس…`): in the quote block, put the Arabic words of the dua with full tashkeel on their own line in `« … »`, then the Bangla meaning in quotes. If the dua is part of a longer hadith, put the Arabic line first and then the whole hadith in Bangla. Take the wording from the book; only add the vowels.
+
+  ```markdown
+  > «اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ البَأْسَ، اشْفِ أَنْتَ الشَّافِي، لَا شَافِيَ إِلَّا أَنْتَ، شِفَاءً لَا يُغَادِرُ سَقَمًا»
+  > "হে আল্লাহ, মানুষের রব, কষ্ট দূর করে দিন। আরোগ্য দিন, আপনিই আরোগ্যদাতা। আপনি ছাড়া কোনো আরোগ্যদাতা নেই। এমন আরোগ্য দিন, যা কোনো রোগ বাকি রাখে না।"
+  ```
+
 4. **Hadith:** translate the wording closely. Keep narrator names. **Never add a source, collection name or grading that is not in the Arabic** (no "(সহিহ মুসলিম)" or "(সহিহ বুখারি)" unless the author wrote it on this page), and never remove one that is there. Readers must be able to trust that every reference shown comes from the author.
 5. **Honorifics:** use the Arabic honorific glyph right after the name, matching the Arabic's gender and number: ﷺ / صلى الله عليه وسلم → `ﷺ`, رضي الله عنه → `﵁`, رضي الله عنها → `﵂`, رضي الله عنهم → `﵃`, رضي الله عنهما → `﵄`, رحمه الله → `﵀`, رحمهم الله → `﵏`, عليه السلام → `﵇`, عليهم السلام → `﵈`, عليهما السلام → `﵉`, عليها السلام → `﵍`, عز وجل → `﷿`, سبحانه وتعالى → `﷾`, تبارك وتعالى → `﵎`. تعالى alone after Allah → `তাআলা`. Bangla case endings attach with a hyphen (`রাসূলুল্লাহ ﷺ-এর`). Don't use the Bangla short forms (সা.), (রা.), (রহ.), (আ.).
 6. **Names:** use standard Bangla Islamic spelling (আবু হুরায়রা, ইবনে আব্বাস, উমর ইবনুল খাত্তাব).
