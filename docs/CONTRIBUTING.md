@@ -61,7 +61,7 @@ A lecture by a trusted scholar can be added like a short book. Its Arabic is a t
 2. Run `python3 scripts/video.py <youtube url> transcript.txt "<Arabic title>" "<Arabic speaker>"`. It writes `content/yt-<video id>/` with the same layout as a book: `meta.json`, `book.json`, and `ar/NNNN.txt` parts of about 1,400 characters.
 3. Fill in `book.json` (Bangla title and the speaker's name as on their books) and translate `bn/NNNN.md` by the same rules as a book.
 
-The home page lists videos in their own section; the "by author" list stays for books.
+The home page lists a video under its speaker with the books, marked ভিডিও.
 
 ## Run the site locally
 
