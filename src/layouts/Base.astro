@@ -3,7 +3,7 @@ import { Font } from "astro:assets";
 import "../styles/global.css";
 import { SITE } from "../lib/site";
 
-interface Props { title: string; description?: string; resume?: number; noindex?: boolean } // resume: book id whose reading position to remember; noindex: untranslated pages
+interface Props { title: string; description?: string; resume?: number | string; noindex?: boolean } // resume: book id whose reading position to remember; noindex: untranslated pages
 const { title, description = "ক্লাসিক্যাল আরবি কিতাবের মেশিন অনূদিত বাংলা পাঠ", resume, noindex = false } = Astro.props;
 ---
 <!doctype html>
@@ -39,7 +39,7 @@ const { title, description = "ক্লাসিক্যাল আরবি ক
       </header>
       <slot />
       <footer>
-        মূল আরবি পাঠ <a href="https://app.turath.io/">তুরাস (Turath)</a> থেকে নেওয়া (নুকায়া প্রকল্প, আল-মাকতাবা আশ-শামেলা)। বাংলা অনুবাদ মেশিন-অনূদিত ও যাচাইহীন।
+        কিতাবের মূল আরবি পাঠ <a href="https://app.turath.io/">তুরাস (Turath)</a> থেকে নেওয়া (নুকায়া প্রকল্প, আল-মাকতাবা আশ-শামেলা); ভিডিওর আরবি পাঠ আলোচনা থেকে লিপিবদ্ধ। বাংলা অনুবাদ মেশিন-অনূদিত ও যাচাইহীন।
       </footer>
     </div>
     <script src="../scripts/reader.js"></script>

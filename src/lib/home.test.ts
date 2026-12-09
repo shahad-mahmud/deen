@@ -14,6 +14,10 @@ test("recent: newest first, same day by higher id, undated left out, capped", ()
   assert.deepEqual(recent(books, 2).map((b) => b.id), [4, 2]);
 });
 
+test("recent: a video id sorts with book ids", () => {
+  assert.deepEqual(recent([{ id: 9, author: "x", added: "2026-11-30" }, { id: "yt-a", author: "y", added: "2026-11-30" }]).map((b) => b.id), ["yt-a", 9]);
+});
+
 test("byAuthor: one group per author, larger groups first, book order kept", () => {
   assert.deepEqual(byAuthor(books).map((g) => g.map((b) => b.id)), [[1, 3, 4], [2]]);
 });
