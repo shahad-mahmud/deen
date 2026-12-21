@@ -3,5 +3,9 @@
  "author_bn": "আযহারি আহমাদ মাহমুদ",
  "note_bn": "",
  "added": "2026-11-25",
- "single": true
+ "single": true,
+ "headings_bn": {
+  "0": "ভূমিকা",
+  "2": "উপসংহার"
+ }
 }
