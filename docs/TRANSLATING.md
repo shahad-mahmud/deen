@@ -1,5 +1,3 @@
-# Translation instructions (for Antigravity / Gemini)
-
 Translate classical Arabic Islamic texts into modern, fluent Bangla that reads naturally, not like a word-for-word translation. These are Islamic books: wherever Bangla-speaking Muslims already use an established Islamic term, use that term instead of translating the Arabic literally (see rule 7).
 
 ## Files
