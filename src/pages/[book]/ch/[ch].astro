@@ -37,7 +37,7 @@ const pager = {
   </header>
   {chapter.segments.map((s) => (
     <div class="segment">
-      <a class="pmark" id={`p-${s.page}`} href={`${base}/${s.page}/`} title={book.video ? "এই অংশ আলাদাভাবে, ভিডিওর লিংকসহ" : "এই পৃষ্ঠা আলাদাভাবে, তুরাসের লিংকসহ"}>
+      <a class="pmark" id={`p-${s.page}`} href={`${base}/${s.page}/`} title={book.video ? "শুধু এই অংশটি খুলুন, ভিডিওর লিংকসহ" : "শুধু এই পৃষ্ঠাটি খুলুন, তুরাসের মূল পাঠের লিংকসহ"}>
         {book.times ? bnNum(clock(book.times[s.page - 1])) : `পৃ. ${bnNum(printed(s.page) ?? s.page)}`}
       </a>
       <div class="cols">

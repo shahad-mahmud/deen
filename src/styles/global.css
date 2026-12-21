@@ -77,7 +77,8 @@ footer a{color:inherit}
 .missing{color:var(--faint);font-style:italic}
 
 /* page marks: the printed page in the margin, linking to that page alone */
-.pmark{display:flex;justify-content:flex-end;white-space:nowrap;margin:.4em 0;color:var(--faint);font-size:.72rem;line-height:1;text-decoration:none;font-family:var(--font-bn),serif}
+.pmark{display:block;width:max-content;white-space:nowrap;margin:.4em 0 .4em auto;color:var(--faint);font-size:.72rem;line-height:1.4;text-decoration:underline dotted;text-underline-offset:.3em;font-family:var(--font-bn),serif}
+.pmark:hover{text-decoration-style:solid}
 .pmark:hover{color:var(--accent)}
 @media (min-width:1000px){
   .segment{position:relative}
@@ -93,7 +94,7 @@ footer a{color:inherit}
 @media (min-width:900px){
   :root[data-ar="on"] main{max-width:calc(2 * var(--measure) + 80px)}
   :root[data-ar="on"] .cols{grid-template-columns:1fr 1fr;gap:40px}
-  :root[data-ar="on"] .pmark{position:static;margin:.4em 0}
+  :root[data-ar="on"] .pmark{position:static;margin:.4em 0 .4em auto}
 }
 
 /* end of chapter: the next chapter is the one big thing */
