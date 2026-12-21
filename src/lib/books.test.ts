@@ -7,6 +7,7 @@ test("source: Turath book, or the video at the part's time", () => {
   const v = { id: "yt-x", video: "https://www.youtube.com/watch?v=x", times: [0, 95] } as unknown as Book;
   assert.equal(source(v).href, "https://www.youtube.com/watch?v=x");
   assert.equal(source(v, 2).href, "https://www.youtube.com/watch?v=x&t=95s");
+  assert.equal(source({ id: "x", source_url: "https://example.org/" } as Book, 3).href, "https://example.org/");
 });
 
 test("splitTitle: the meaning in brackets leads; other titles stay whole", () => {

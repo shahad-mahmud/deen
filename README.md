@@ -18,7 +18,8 @@ Found a wrong meaning or reference? Want to improve the Bangla or translate more
 ## How it works
 
 ```
-content/<book_id>/     # a Turath book; a video talk is content/yt-<video id>/ with the same layout
+content/<book_id>/     # a Turath book; a video talk is content/yt-<video id>/ with the same layout;
+                       # a non-Turath book (e.g. Urdu, from pathagar) uses a slug id, Urdu in ar/, and meta.json "source_url"
   meta.json   # fetched from Turath (title, author, headings, printed page numbers)
   book.json   # hand-written: Bangla title, author line, notes, date added; "flat": true for a book of numbered narrations with no chapters
   ar/0001.txt # Arabic source, one file per Turath page (do not edit)
