@@ -18,6 +18,7 @@ export type Book = {
   added?: string; // YYYY-MM-DD the book was added to the site (book.json); drives "recently added"
   video?: string; // book.json: YouTube link of a talk; ar/ is then its transcript, not a Turath book
   times?: number[]; // meta.json, videos only: second in the video where each page starts
+  source_url?: string; // meta.json, books not from Turath (e.g. Urdu, from pathagar): where the source text comes from
   total: number;
   translated: Set<number>;
   dir: string;
@@ -55,8 +56,9 @@ export function loadBooks(): Book[] {
     });
 }
 
-// Where the Arabic comes from: the Turath book, or the video (at the page's time when known).
+// Where the source comes from: the Turath book, the video (at the page's time when known), or meta.json "source_url".
 export function source(b: Book, n?: number): { href: string; label: string } {
+  if (b.source_url) return { href: b.source_url, label: "মূল উৎস" };
   if (!b.video) return { href: `https://app.turath.io/book/${b.id}${n ? `?page=${n}` : ""}`, label: n ? "তুরাসে মূল পাঠ" : "তুরাসে মূল কিতাব" };
   const t = n ? b.times?.[n - 1] : undefined;
   return { href: t ? `${b.video}${b.video.includes("?") ? "&" : "?"}t=${t}s` : b.video, label: n ? "ভিডিওতে এই অংশ" : "YouTube-এ ভিডিও দেখুন" };
