@@ -97,7 +97,7 @@ export function buildChapters(
       segments.push({ page: n, ar: a, bn: b });
       for (const h of pos)
         if (h.page === n && h.level > 1 && h.idx >= lo && h.idx < hi)
-          subs.push({ title_ar: h.title, title_bn: bnTitle(n, h.idx), page: n });
+          subs.push({ title_ar: h.title, title_bn: bnTitle(n, h.idx) ?? h.title_bn ?? null, page: n });
     }
     if (segments.length) chapters.push({ no: 0, title_ar: s.title_ar, title_bn: s.title_bn, segments, subs });
   });

@@ -44,8 +44,9 @@ export function loadBooks(): Book[] {
       for (let n = 1; n <= total; n++) if (readBn({ dir } as Book, n)) translated.add(n);
       const book = { ...meta, ...extra, title_bn: extra.title_bn || meta.name, total, translated, dir } as Book;
       // book.json "single": true reads a short pamphlet as one chapter; its headings stay inside the text
-      // and are listed as the chapter's topics.
-      const toc = extra.single ? meta.headings.map((h: Heading) => ({ ...h, level: 2 })) : extra.flat ? flatToc(total, (n) => readAr(book, n)) : meta.headings;
+      // and are listed as the chapter's topics. book.json "headings_bn" ({"<index>": title}) names the topics
+      // whose heading the text does not mark.
+      const toc = extra.single ? meta.headings.map((h: Heading, i: number) => ({ ...h, level: 2, title_bn: extra.headings_bn?.[i] })) : extra.flat ? flatToc(total, (n) => readAr(book, n)) : meta.headings;
       book.chapters = buildChapters(total, toc, (n) => readAr(book, n), (n) => readBn(book, n));
       if (extra.single) Object.assign(book.chapters[0], { title_ar: meta.name, title_bn: book.title_bn });
       book.chapterOfPage = new Map();
