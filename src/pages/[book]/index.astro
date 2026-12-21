@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import MtWarning from "../../components/MtWarning.astro";
-import { loadBooks, source, type Book } from "../../lib/books";
+import { loadBooks, source, splitTitle, type Book } from "../../lib/books";
 import { bnNum } from "../../lib/render";
 
 export function getStaticPaths() {
@@ -17,78 +17,67 @@ const printed = (n: number) => bnNum(book.printed_pages[n - 1] ?? n);
 // A one-chapter book lists its topics instead of its single chapter.
 const topics = book.chapters.length === 1 ? book.chapters[0].subs : [];
 const unfinished = book.translated.size < book.total;
-// "Transliteration (meaning)": the meaning leads, the transliteration goes under it.
-const [, translit, meaning] = book.title_bn.match(/^([^()]+?)\s*\(([^()]+)\)$/) ?? [];
+const { main, translit } = splitTitle(book.title_bn);
 ---
 <Base title={book.title_bn} description={`${book.title_bn} — মেশিন অনূদিত বাংলা পাঠ`}>
-  <Fragment slot="crumb"><span class="sep">›</span><span class="booktitle">{book.title_bn}</span></Fragment>
-  <div class="narrow">
-    <header class="bookhead">
-      <h1>{meaning ?? book.title_bn}</h1>
-      <p class="subtitle">{translit && <span>{translit}</span>}<span class="ar" lang="ar">{book.name}</span></p>
-      <p class="byline"><span class="label">লেখক</span> {book.author_bn || <span class="ar" lang="ar">{book.author}</span>}</p>
-      {book.note_bn && <p class="note">{book.note_bn}</p>}
-      <p class="facts">
-        <span>{bnNum(book.total)} {unit}</span>
-        {book.chapters.length > 1 && <span>{bnNum(book.chapters.length)}টি অধ্যায়</span>}
-        {topics.length > 0 && <span>{bnNum(topics.length)}টি বিষয়</span>}
-        {unfinished && <span class="tag">অনুবাদ চলছে · {bnNum(book.translated.size)}/{bnNum(book.total)}</span>}
-        <a href={src.href}>{src.label} ↗</a>
-      </p>
-      {book.video && <p class="note">আরবি আলোচনার লিখিত রূপ (ট্রান্সক্রিপ্ট) ও তার অনুবাদ।</p>}
-      <p class="actions">
-        <a id="resume" class="btn primary" data-book={book.id} hidden href="#">আগের জায়গা থেকে পড়ুন → <small></small></a>
-        <a class="btn primary start" href={`${base}/ch/1/`}>{book.video ? "শুরু থেকে পড়ুন" : "পড়া শুরু করুন"} →</a>
-      </p>
-      <MtWarning compact />
-    </header>
+  <header class="bhead">
+    <h1>{main}</h1>
+    <p class="also">{translit && <>{translit}<br /></>}<span class="ar" lang="ar">{book.name}</span></p>
+    <p class="by">{book.author_bn || <span class="ar" lang="ar">{book.author}</span>}</p>
+    <p class="facts">
+      <span>{bnNum(book.total)} {unit}</span>
+      {book.chapters.length > 1 && <span>{bnNum(book.chapters.length)}টি অধ্যায়</span>}
+      {topics.length > 0 && <span>{bnNum(topics.length)}টি বিষয়</span>}
+      {unfinished && <span>অনূদিত {bnNum(book.translated.size)} {unit}</span>}
+    </p>
+    {book.note_bn && <p class="note">{book.note_bn}</p>}
+    {book.video && <p class="note">আরবি আলোচনার লিখিত রূপ ও তার অনুবাদ।</p>}
+  </header>
 
-    {topics.length > 0 ? (
-      <>
-        <h2>বিষয়সূচি</h2>
-        <ol class="toc">
-          {topics.map((t, i) => (
-            <li>
-              <a href={`${base}/ch/1/#p-${t.page}`} class="chlink">
-                <span class="num">{bnNum(i + 1)}</span>
-                <span class="titles">
-                  {t.title_bn ? <span>{t.title_bn}</span> : <span class="ar">{t.title_ar}</span>}
-                  {t.title_bn && <span class="ar small">{t.title_ar}</span>}
-                </span>
-                <span class="status">পৃ. {printed(t.page)}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </>
-    ) : book.chapters.length > 1 && (
-      <>
-        <h2>সূচিপত্র</h2>
-        <ol class="toc">
-          {book.chapters.map((c) => (
-            <li>
-              <a href={`${base}/ch/${c.no}/`} class="chlink">
-                <span class="num">{bnNum(c.no)}</span>
-                <span class="titles">
-                  {c.title_bn ? <span>{c.title_bn}</span> : <span class="ar">{c.title_ar}</span>}
-                  {c.title_bn && <span class="ar small">{c.title_ar}</span>}
-                </span>
-                <span class="status">{done(c) === 0 ? "অনূদিত হয়নি" : done(c) < c.segments.length ? `${bnNum(done(c))}/${bnNum(c.segments.length)}` : `${bnNum(c.segments.length)} ${unit}`}</span>
-              </a>
-              {c.subs.length > 0 && (
-                <details class="subs">
-                  <summary>{bnNum(c.subs.length)}টি উপশিরোনাম</summary>
-                  <ul>
-                    {c.subs.map((s) => (
-                      <li><a href={`${base}/ch/${c.no}/#p-${s.page}`}>{s.title_bn ?? <span class="ar">{s.title_ar}</span>}</a></li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </li>
-          ))}
-        </ol>
-      </>
-    )}
-  </div>
+  <p class="start">
+    <a id="resume" class="btn primary" data-book={book.id} data-title={book.title_bn} hidden href="#">যেখানে ছিলেন সেখান থেকে <small></small></a>
+    <a class="btn primary" href={`${base}/ch/1/`}>শুরু থেকে পড়ুন</a>
+  </p>
+  <MtWarning />
+
+  {topics.length > 0 ? (
+    <>
+      <h2 class="toc-h">বিষয়সূচি</h2>
+      <ol class="toc">
+        {topics.map((t) => (
+          <li>
+            <a href={`${base}/ch/1/#p-${t.page}`} class="row">
+              {t.title_bn ? <span class="t">{t.title_bn}</span> : <span class="t ar" lang="ar">{t.title_ar}</span>}
+              <span class="p">{printed(t.page)}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </>
+  ) : book.chapters.length > 1 && (
+    <>
+      <h2 class="toc-h">সূচিপত্র</h2>
+      <ol class="toc">
+        {book.chapters.map((c) => (
+          <li>
+            <a href={`${base}/ch/${c.no}/`} class="row">
+              {c.title_bn ? <span class="t">{c.title_bn}</span> : <span class="t ar" lang="ar">{c.title_ar}</span>}
+              <span class="p">{done(c) === 0 ? "অনূদিত হয়নি" : printed(c.segments[0].page)}</span>
+            </a>
+            {c.subs.length > 0 && (
+              <details class="subs">
+                <summary>{bnNum(c.subs.length)}টি উপশিরোনাম</summary>
+                <ul>
+                  {c.subs.map((s) => (
+                    <li><a href={`${base}/ch/${c.no}/#p-${s.page}`}>{s.title_bn ?? <span class="ar" lang="ar">{s.title_ar}</span>}</a></li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </li>
+        ))}
+      </ol>
+    </>
+  )}
+  <p class="srcline"><a href={src.href}>{src.label}</a></p>
 </Base>

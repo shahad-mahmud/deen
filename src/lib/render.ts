@@ -21,13 +21,15 @@ export function renderBlocks(text: string): string {
       const heading = block.match(/^#{1,6}\s+([\s\S]*)$/);
       if (heading) [tag, body] = ["h2", heading[1].replace(/^\*\*(.*)\*\*$/, "$1")];
       else if (block.startsWith(">")) [tag, body] = ["blockquote", block.replace(/^>[ \t]?/gm, "")];
+      // A footnote: "(১) সূরা …" (Bangla) or "(1) …" at the start of a paragraph.
+      const fn = tag === "p" && /^\([০-৯\d]+\)\s/.test(block);
       body = escape(decode(body))
         .replace(/^([\u0600-\u06FF\uFD3E\uFD3F«].*)$/gm, tag === "blockquote" ? '<span class="ar q" lang="ar" dir="rtl">$1</span>' : "$1")
         .replace(/<\/span>\n/g, "</span>")
         .replace(/\n/g, "<br>")
         .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
         .replace(/\*(.+?)\*/g, "<em>$1</em>");
-      return `<${tag}>${body}</${tag}>`;
+      return `<${tag}${fn ? ' class="fn"' : ""}>${body}</${tag}>`;
     })
     .join("\n");
 }

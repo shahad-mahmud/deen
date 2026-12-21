@@ -3,8 +3,7 @@
 import Base from "../../../layouts/Base.astro";
 import MtWarning from "../../../components/MtWarning.astro";
 import Pager from "../../../components/Pager.astro";
-import ArToggle from "../../../components/ArToggle.astro";
-import { loadBooks, type Book } from "../../../lib/books";
+import { loadBooks, splitTitle, type Book } from "../../../lib/books";
 import type { Chapter } from "../../../lib/chapters";
 import { bnNum, renderBlocks } from "../../../lib/render";
 
@@ -18,30 +17,24 @@ const { book, chapter } = Astro.props as { book: Book; chapter: Chapter };
 const base = `/${book.id}`;
 const clock = (t: number) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; // video time of a transcript part
 const total = book.chapters.length;
-const title = chapter.title_bn ?? chapter.title_ar;
-const pages = chapter.segments.map((s) => s.page);
+const title = total === 1 ? splitTitle(book.title_bn).main : chapter.title_bn ?? chapter.title_ar;
 const printed = (n: number) => book.printed_pages[n - 1];
-const [first, last] = [pages[0], pages.at(-1)!].map((n) => bnNum(printed(n) ?? n));
-const range = first === last ? first : `${first}–${last}`;
+const after = book.chapters[chapter.no]; // the next chapter, if any
 const pager = {
   prev: chapter.no > 1 ? `${base}/ch/${chapter.no - 1}/` : undefined,
-  next: chapter.no < total ? `${base}/ch/${chapter.no + 1}/` : undefined,
+  next: after ? `${base}/ch/${after.no}/` : undefined,
+  nextTitle: after ? after.title_bn ?? after.title_ar : undefined,
   up: `${base}/`,
   unit: "অধ্যায়",
 };
 ---
-<Base title={`${title} — ${book.title_bn}`} description={`${book.title_bn}: ${title}`} resume={book.id} noindex={chapter.segments.every((s) => s.bn == null)}>
-  <Fragment slot="crumb"><span class="sep">›</span><h1 class="booktitle"><a href={`${base}/`}>{book.title_bn}</a></h1></Fragment>
-  <div class="pagehead">
-    <p class="meta">
-      অধ্যায় {bnNum(chapter.no)}/{bnNum(total)} · পৃষ্ঠা {range} ·{" "}
-      <a href={`${base}/${pages[0]}/`}>পৃষ্ঠা ধরে পড়ুন</a> · <ArToggle />
-    </p>
-    <Pager {...pager} compact />
-  </div>
-  <div class="progress" aria-hidden="true"><span style={`width:${(chapter.no / total) * 100}%`}></span></div>
-  <MtWarning compact />
-  {chapter.no === 1 && <h2 class="chtitle">{title}</h2>}
+<Base title={`${title} — ${book.title_bn}`} description={`${book.title_bn}: ${title}`} resume={book.id} noindex={chapter.segments.every((s) => s.bn == null)} book={{ href: `${base}/`, title: book.title_bn }}>
+  <header class="chead">
+    {total > 1 && <p class="no">অধ্যায় {bnNum(chapter.no)} / {bnNum(total)}</p>}
+    <h1>{title}</h1>
+    {chapter.title_bn && chapter.title_ar !== book.name && <p class="ar" lang="ar">{chapter.title_ar}</p>}
+    <MtWarning />
+  </header>
   {chapter.segments.map((s) => (
     <div class="segment">
       <a class="pmark" id={`p-${s.page}`} href={`${base}/${s.page}/`} title={book.video ? "এই অংশ আলাদাভাবে, ভিডিওর লিংকসহ" : "এই পৃষ্ঠা আলাদাভাবে, তুরাসের লিংকসহ"}>

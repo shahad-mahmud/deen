@@ -1,10 +1,16 @@
 ---
-// rel="prev"/"next" also drive keyboard arrows and swipe (see Base.astro).
-interface Props { prev?: string; next?: string; up?: string; unit: string; compact?: boolean }
-const { prev, next, up, unit, compact = false } = Astro.props;
+// End of a chapter or page. rel="prev"/"next" also drive keyboard arrows and swipe (reader.js).
+interface Props { prev?: string; next?: string; nextTitle?: string; up: string; unit: string }
+const { prev, next, nextTitle, up, unit } = Astro.props;
 ---
-<nav class:list={["pager", { compact }]} aria-label={unit}>
-  {prev ? <a href={prev} rel="prev" aria-label={`আগের ${unit}`}>←</a> : <span>←</span>}
-  {!compact && up && <a href={up}>সূচিপত্র</a>}
-  {next ? <a href={next} rel="next" aria-label={`পরের ${unit}`}>→</a> : <span>→</span>}
+<nav class="next" aria-label={unit}>
+  {next ? (
+    <a class="go" href={next} rel="next"><small>পরের {unit}</small><span>{nextTitle ?? `পরের ${unit}`}</span></a>
+  ) : (
+    <p class="done">এখানেই শেষ।</p>
+  )}
+  <p class="also">
+    {prev ? <a href={prev} rel="prev">আগের {unit}</a> : <span></span>}
+    <a href={up}>সূচিপত্র</a>
+  </p>
 </nav>

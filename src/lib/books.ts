@@ -69,3 +69,9 @@ export function readBn(b: Pick<Book, "dir">, n: number): string | null {
   const text = fs.existsSync(f) ? read(f).trim() : "";
   return text || null;
 }
+
+// "Transliteration (meaning)" titles: the meaning leads, the transliteration goes under it.
+export function splitTitle(t: string): { main: string; translit?: string } {
+  const m = t.match(/^([^()]+?)\s*\(([^()]+)\)$/);
+  return m ? { main: m[2], translit: m[1] } : { main: t };
+}
