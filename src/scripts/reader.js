@@ -58,6 +58,19 @@ addEventListener("scroll", () => {
   });
 }, { passive: true });
 
+// Book panels: a link inside closes its panel; the contents opens at the part being read.
+for (const pop of document.querySelectorAll("[popover]")) pop.addEventListener("click", (e) => { if (e.target.closest("a")) pop.hidePopover(); });
+const toc = document.getElementById("toc");
+toc?.addEventListener("toggle", (e) => {
+  if (e.newState !== "open") return;
+  const page = [...document.querySelectorAll(".pmark")].filter((m) => m.getBoundingClientRect().top < 140).at(-1)?.id.slice(2);
+  const parts = [...toc.querySelectorAll("li[data-page]")];
+  for (const li of parts) li.removeAttribute("aria-current");
+  const now = page ? parts.filter((li) => +li.dataset.page <= +page).at(-1) : null;
+  now?.setAttribute("aria-current", "true");
+  (now ?? toc.querySelector("li[aria-current]"))?.scrollIntoView({ block: "center" });
+});
+
 // Previous/next with arrow keys and horizontal swipe; targets are the pager's rel links.
 const go = (rel) => {
   const a = document.querySelector(`a[rel="${rel}"]`);

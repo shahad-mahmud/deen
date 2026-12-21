@@ -1,9 +1,10 @@
 ---
 // Single page view (a Turath page, or one part of a video transcript). Chapter view is the main reading mode.
 import Base from "../../layouts/Base.astro";
+import BookNav from "../../components/BookNav.astro";
 import MtWarning from "../../components/MtWarning.astro";
 import Pager from "../../components/Pager.astro";
-import { loadBooks, readAr, readBn, source, type Book } from "../../lib/books";
+import { splitTitle, loadBooks, readAr, readBn, source, type Book } from "../../lib/books";
 import { bnNum, renderBlocks } from "../../lib/render";
 
 export function getStaticPaths() {
@@ -28,7 +29,8 @@ const pager = {
   unit,
 };
 ---
-<Base title={`${book.title_bn} — ${unit} ${bnNum(n)}`} description={`${book.title_bn}, ${unit} ${n}`} resume={book.id} noindex={!bn} book={{ href: `${base}/`, title: book.title_bn }}>
+<Base title={`${book.title_bn} — ${unit} ${bnNum(n)}`} description={`${book.title_bn}, ${unit} ${n}`} resume={book.id} noindex={!bn} book={{ href: `${base}/`, title: splitTitle(book.title_bn).main }}>
+  <BookNav slot="nav" book={book} chapter={ch} scroll={false} />
   <header class="chead">
     <p class="no">{unit} {bnNum(n)} / {bnNum(book.total)}{printed != null && `, মুদ্রিত পৃষ্ঠা ${bnNum(printed)}`}</p>
     <p class="small links">

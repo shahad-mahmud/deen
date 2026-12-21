@@ -1,6 +1,7 @@
 ---
 // Chapter view: all of a chapter's page segments in one continuous scroll, with page markers.
 import Base from "../../../layouts/Base.astro";
+import BookNav from "../../../components/BookNav.astro";
 import MtWarning from "../../../components/MtWarning.astro";
 import Pager from "../../../components/Pager.astro";
 import { loadBooks, splitTitle, type Book } from "../../../lib/books";
@@ -28,7 +29,8 @@ const pager = {
   unit: "অধ্যায়",
 };
 ---
-<Base title={`${title} — ${book.title_bn}`} description={`${book.title_bn}: ${title}`} resume={book.id} noindex={chapter.segments.every((s) => s.bn == null)} book={{ href: `${base}/`, title: book.title_bn }}>
+<Base title={`${title} — ${book.title_bn}`} description={`${book.title_bn}: ${title}`} resume={book.id} noindex={chapter.segments.every((s) => s.bn == null)} book={{ href: `${base}/`, title: splitTitle(book.title_bn).main }}>
+  <BookNav slot="nav" book={book} chapter={chapter.no} />
   <header class="chead">
     {total > 1 && <p class="no">অধ্যায় {bnNum(chapter.no)} / {bnNum(total)}</p>}
     <h1>{title}</h1>
