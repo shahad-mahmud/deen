@@ -1,11 +1,11 @@
-/* Paper, ink and one accent for things you can tap. "auto" follows the device; the reader can fix a theme. */
-:root{--paper:#fbfbf9;--ink:#1d1e1c;--soft:#5b5f5a;--faint:#979b95;--rule:#e4e5e1;--accent:#2b4e7a;--hl:#fbeeb0;--measure:34em;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#141516;--ink:#d5d6d1;--soft:#a1a49e;--faint:#6c706b;--rule:#2a2c2e;--accent:#9cb8dc;--hl:#4a4126;color-scheme:dark}}
-:root[data-theme="light"]{--paper:#fbfbf9;--ink:#1d1e1c;--soft:#5b5f5a;--faint:#979b95;--rule:#e4e5e1;--accent:#2b4e7a;--hl:#fbeeb0;color-scheme:light}
-:root[data-theme="parchment"]{--paper:#f2e8d5;--ink:#2d2417;--soft:#6b5b45;--faint:#a08f75;--rule:#dfd0b5;--accent:#7d4520;--hl:#e9d08a;color-scheme:light}
-:root[data-theme="dark"]{--paper:#141516;--ink:#d5d6d1;--soft:#a1a49e;--faint:#6c706b;--rule:#2a2c2e;--accent:#9cb8dc;--hl:#4a4126;color-scheme:dark}
-/* pure black for OLED screens: unlit pixels, softer ink to cut glare */
-:root[data-theme="black"]{--paper:#000;--ink:#c8c9c4;--soft:#8e918b;--faint:#5c5f5a;--rule:#1d1e1f;--accent:#8daed6;--hl:#3b3420;color-scheme:dark}
+/* Parchment paper and brown-black ink, by day and by night, and one accent for things you can tap.
+   Body text sits near 12:1 contrast: clear without glare over long reading. "auto" follows the device. */
+:root{--paper:#f3ebda;--ink:#2b2218;--soft:#65574a;--faint:#8f7f69;--rule:#e0d3ba;--accent:#7a3f1c;--hl:#ecd58f;color-scheme:light;--measure:34em}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#1c1814;--ink:#ddd1bc;--soft:#a69882;--faint:#73685a;--rule:#2f2922;--accent:#d9a66e;--hl:#4b3c1e;color-scheme:dark}}
+:root[data-theme="light"]{--paper:#f3ebda;--ink:#2b2218;--soft:#65574a;--faint:#8f7f69;--rule:#e0d3ba;--accent:#7a3f1c;--hl:#ecd58f;color-scheme:light}
+:root[data-theme="dark"]{--paper:#1c1814;--ink:#ddd1bc;--soft:#a69882;--faint:#73685a;--rule:#2f2922;--accent:#d9a66e;--hl:#4b3c1e;color-scheme:dark}
+/* pure black for OLED screens: unlit pixels, warm ink dimmed to cut glare */
+:root[data-theme="black"]{--paper:#000;--ink:#cfc3ad;--soft:#958977;--faint:#5f574b;--rule:#1e1a15;--accent:#cc9a62;--hl:#3d311a;color-scheme:dark}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
