@@ -47,3 +47,11 @@ test("flatToc groups a flat book into sections titled by narration numbers", () 
   const ch = buildChapters(5, toc, ar, () => null);
   assert.deepEqual(ch.map((c) => [c.title_bn, c.segments.map((s) => s.page)]), [["হাদিস ১–২", [1, 2]], ["হাদিস ৩–৪", [3, 4]], ["হাদিস ৫–৫", [5]]]);
 });
+
+test("a book read as one chapter keeps its headings as topics", () => {
+  const sub = toc.map((h) => ({ ...h, level: 2 }));
+  const ch = buildChapters(4, sub, (n) => AR[n], (n) => BN[n] ?? null);
+  assert.equal(ch.length, 1);
+  assert.deepEqual(ch[0].segments.map((s) => s.page), [1, 2, 3, 4]);
+  assert.deepEqual(ch[0].subs.map((s) => [s.page, s.title_bn ?? s.title_ar]), [[2, "অধ্যায় ১"], [3, "S1"], [3, "H2"]]);
+});
