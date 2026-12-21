@@ -70,14 +70,20 @@ blockquote em{font-style:normal;color:var(--muted);font-size:.92em}
 .pager.compact a,.pager.compact span{padding:2px 12px}
 
 /* book page */
-.bookhead{padding:10px 0 2px}
-.bookhead h1{font-size:1.7rem;margin:.2em 0 .1em}
-.bookhead .ar.small{text-align:left;margin:0}
-.byline{margin:.3em 0;font-weight:600}
-.facts{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}
-.facts li{padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--muted);font-size:.82rem;line-height:1.9}
-.facts .tag{margin:0;border-color:var(--warnline)}
-.bookhead .note{margin:.4em 0;font-size:.88rem}
+.bookhead{margin:12px 0 22px;padding:20px 22px 16px;background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--accent);border-radius:14px}
+.bookhead h1{font-size:1.75rem;line-height:1.35;margin:0 0 .25em}
+.subtitle{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;margin:0;color:var(--muted);font-size:.95rem;line-height:1.7}
+.subtitle .ar{font-size:1.1rem;line-height:1.7}
+.byline{margin:.6em 0 0;font-weight:700;line-height:1.6}
+.byline .label{font-weight:400;color:var(--muted);font-size:.85rem;margin-inline-end:4px}
+.byline .ar{font-size:1rem}
+.bookhead .note{margin:.4em 0 0;font-size:.85rem}
+.facts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:.85rem;color:var(--muted)}
+.facts>*:not(:last-child)::after{content:"·";margin:0 8px;color:var(--muted)}
+.facts .tag{margin:0}
+.facts .tag::after{display:none}
+.bookhead .warn.compact{margin:10px 0 0;background:none;border:0;padding:0;font-size:.82rem}
+.bookhead .actions{margin:16px 0 0}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 8px}
 .btn{display:inline-block;padding:10px 18px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;line-height:1.5;text-align:center}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700}
@@ -85,8 +91,7 @@ blockquote em{font-style:normal;color:var(--muted);font-size:.92em}
 .btn[hidden]{display:none}
 /* once there is a place to resume from, "start" steps back */
 #resume:not([hidden])~.start{background:var(--card);border-color:var(--line);color:var(--accent);font-weight:400}
-@media (max-width:600px){.actions .btn{flex:1 1 100%}}
-.source{margin:4px 0 0;font-size:.85rem}
+@media (max-width:600px){.actions .btn{flex:1 1 100%}.bookhead{padding:16px 16px 14px}.bookhead h1{font-size:1.5rem}}
 ol.toc{list-style:none;padding:0;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
 ol.toc>li+li{border-top:1px solid var(--line)}
 .chlink{display:flex;gap:12px;align-items:center;padding:10px 14px;text-decoration:none;color:var(--fg);line-height:1.6}

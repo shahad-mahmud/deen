@@ -17,32 +17,31 @@ const printed = (n: number) => bnNum(book.printed_pages[n - 1] ?? n);
 // A one-chapter book lists its topics instead of its single chapter.
 const topics = book.chapters.length === 1 ? book.chapters[0].subs : [];
 const unfinished = book.translated.size < book.total;
+// "Transliteration (meaning)": the meaning leads, the transliteration goes under it.
+const [, translit, meaning] = book.title_bn.match(/^([^()]+?)\s*\(([^()]+)\)$/) ?? [];
 ---
 <Base title={book.title_bn} description={`${book.title_bn} — মেশিন অনূদিত বাংলা পাঠ`}>
   <Fragment slot="crumb"><span class="sep">›</span><span class="booktitle">{book.title_bn}</span></Fragment>
   <div class="narrow">
     <header class="bookhead">
-      <h1>{book.title_bn}</h1>
-      <p class="ar small">{book.name}</p>
-      <p class="byline">{book.author_bn || <span class="ar small">{book.author}</span>}</p>
-      <ul class="facts">
-        <li>{bnNum(book.total)} {unit}</li>
-        {book.chapters.length > 1 && <li>{bnNum(book.chapters.length)}টি অধ্যায়</li>}
-        {topics.length > 0 && <li>{bnNum(topics.length)}টি বিষয়</li>}
-        {book.video && <li>ভিডিও আলোচনা</li>}
-        {unfinished && <li class="tag">অনুবাদ চলছে · {bnNum(book.translated.size)}/{bnNum(book.total)}</li>}
-      </ul>
+      <h1>{meaning ?? book.title_bn}</h1>
+      <p class="subtitle">{translit && <span>{translit}</span>}<span class="ar" lang="ar">{book.name}</span></p>
+      <p class="byline"><span class="label">লেখক</span> {book.author_bn || <span class="ar" lang="ar">{book.author}</span>}</p>
       {book.note_bn && <p class="note">{book.note_bn}</p>}
+      <p class="facts">
+        <span>{bnNum(book.total)} {unit}</span>
+        {book.chapters.length > 1 && <span>{bnNum(book.chapters.length)}টি অধ্যায়</span>}
+        {topics.length > 0 && <span>{bnNum(topics.length)}টি বিষয়</span>}
+        {unfinished && <span class="tag">অনুবাদ চলছে · {bnNum(book.translated.size)}/{bnNum(book.total)}</span>}
+        <a href={src.href}>{src.label} ↗</a>
+      </p>
+      {book.video && <p class="note">আরবি আলোচনার লিখিত রূপ (ট্রান্সক্রিপ্ট) ও তার অনুবাদ।</p>}
+      <p class="actions">
+        <a id="resume" class="btn primary" data-book={book.id} hidden href="#">আগের জায়গা থেকে পড়ুন → <small></small></a>
+        <a class="btn primary start" href={`${base}/ch/1/`}>{book.video ? "শুরু থেকে পড়ুন" : "পড়া শুরু করুন"} →</a>
+      </p>
+      <MtWarning compact />
     </header>
-
-    <p class="actions">
-      <a id="resume" class="btn primary" data-book={book.id} hidden href="#">আগের জায়গা থেকে পড়ুন <small></small></a>
-      <a class="btn primary start" href={`${base}/ch/1/`}>{book.video ? "শুরু থেকে পড়ুন" : "পড়া শুরু করুন"}</a>
-    </p>
-    <MtWarning compact />
-    <p class="note source">
-      {book.video ? "আরবি আলোচনার লিখিত রূপ (ট্রান্সক্রিপ্ট) ও তার অনুবাদ। " : "মূল আরবি কিতাব: "}<a href={src.href}>{src.label}</a>
-    </p>
 
     {topics.length > 0 ? (
       <>
