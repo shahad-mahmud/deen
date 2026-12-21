@@ -31,3 +31,7 @@ test("renderBlocks sets an Arabic ayah or dua line in a quote right-to-left", ()
 });
 
 test("bnNum", () => assert.equal(bnNum(234), "২৩৪"));
+
+test("a paragraph that starts with a footnote number is a footnote", () => {
+  assert.equal(renderBlocks("কথা (১)।\n\n(১) সূরা আল-আসর, আয়াত: ১।"), '<p>কথা (১)।</p>\n<p class="fn">(১) সূরা আল-আসর, আয়াত: ১।</p>');
+});

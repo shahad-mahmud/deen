@@ -1,0 +1,53 @@
+---
+// The reading pages' book panels: contents (opened from the book title in the top bar) and book details (ⓘ).
+import { source, splitTitle, type Book } from "../lib/books";
+import { bnNum } from "../lib/render";
+
+interface Props { book: Book; chapter?: number; scroll?: boolean } // chapter: the one being read; scroll: its whole text is on this page
+const { book, chapter, scroll = true } = Astro.props;
+const base = `/${book.id}`;
+const unit = book.video ? "অংশ" : "পৃষ্ঠা";
+const printed = (n: number) => bnNum(book.printed_pages[n - 1] ?? n);
+const single = book.chapters.length === 1;
+const topics = single ? book.chapters[0].subs : [];
+const { main, translit } = splitTitle(book.title_bn);
+const src = source(book);
+const here = (n: number) => (scroll && chapter === n ? `#p-` : `${base}/ch/${n}/#p-`); // a topic in the open chapter jumps within the page
+---
+<nav id="toc" popover class="drawer" aria-label="সূচি">
+  <p class="drawer-head"><a href={`${base}/`}>{main}</a></p>
+  {single ? (
+    <ol class="nav-list">
+      {topics.length === 0 && <li><a href={`${base}/ch/1/`}>শুরু থেকে</a></li>}
+      {topics.map((t) => (
+        <li data-page={t.page}><a href={`${here(1)}${t.page}`}>{t.title_bn ?? <span class="ar" lang="ar">{t.title_ar}</span>}<span class="p">{printed(t.page)}</span></a></li>
+      ))}
+    </ol>
+  ) : (
+    <ol class="nav-list">
+      {book.chapters.map((c) => (
+        <li aria-current={c.no === chapter ? "true" : undefined}>
+          <a href={`${base}/ch/${c.no}/`}>{c.title_bn ?? <span class="ar" lang="ar">{c.title_ar}</span>}<span class="p">{printed(c.segments[0].page)}</span></a>
+          {c.no === chapter && c.subs.length > 0 && (
+            <ol>
+              {c.subs.map((s) => <li data-page={s.page}><a href={`${here(c.no)}${s.page}`}>{s.title_bn ?? <span class="ar" lang="ar">{s.title_ar}</span>}</a></li>)}
+            </ol>
+          )}
+        </li>
+      ))}
+    </ol>
+  )}
+</nav>
+
+<div id="info" popover class="sheet" aria-label="কিতাবের তথ্য">
+  <h2>{main}</h2>
+  <p class="soft">{translit && <>{translit}<br /></>}<span class="ar" lang="ar">{book.name}</span></p>
+  <dl>
+    <dt>লেখক</dt><dd>{book.author_bn || <span class="ar" lang="ar">{book.author}</span>}</dd>
+    <dt>আকার</dt><dd>{bnNum(book.total)} {unit}{single ? topics.length > 0 && `, ${bnNum(topics.length)}টি বিষয়` : `, ${bnNum(book.chapters.length)}টি অধ্যায়`}{book.translated.size < book.total && `; অনূদিত ${bnNum(book.translated.size)}`}</dd>
+    {book.note_bn && <><dt>সংস্করণ</dt><dd>{book.note_bn}</dd></>}
+    <dt>মূল</dt><dd><a href={src.href}>{src.label}</a></dd>
+  </dl>
+  <p class="small soft">Google Gemini দিয়ে স্বয়ংক্রিয়ভাবে অনূদিত, কোনো আলেম বা অনুবাদক যাচাই করেননি। ভুল থাকতে পারে, বিশেষ করে আকীদা, ফিকহ ও হাদীসের শব্দে। মূল আরবি পাঠই নির্ভরযোগ্য।</p>
+  <p class="small"><a href={`${base}/`}>কিতাবের পাতা ও পুরো সূচি</a></p>
+</div>

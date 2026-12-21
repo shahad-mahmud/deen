@@ -1,10 +1,10 @@
 ---
 // Single page view (a Turath page, or one part of a video transcript). Chapter view is the main reading mode.
 import Base from "../../layouts/Base.astro";
+import BookNav from "../../components/BookNav.astro";
 import MtWarning from "../../components/MtWarning.astro";
 import Pager from "../../components/Pager.astro";
-import ArToggle from "../../components/ArToggle.astro";
-import { loadBooks, readAr, readBn, source, type Book } from "../../lib/books";
+import { splitTitle, loadBooks, readAr, readBn, source, type Book } from "../../lib/books";
 import { bnNum, renderBlocks } from "../../lib/render";
 
 export function getStaticPaths() {
@@ -29,18 +29,16 @@ const pager = {
   unit,
 };
 ---
-<Base title={`${book.title_bn} — ${unit} ${bnNum(n)}`} description={`${book.title_bn}, ${unit} ${n}`} resume={book.id} noindex={!bn}>
-  <Fragment slot="crumb"><span class="sep">›</span><h1 class="booktitle"><a href={`${base}/`}>{book.title_bn}</a></h1></Fragment>
-  <div class="pagehead">
-    <p class="meta">
-      {unit} {bnNum(n)}/{bnNum(book.total)}{printed != null && ` (মুদ্রিত ${bnNum(printed)})`} ·{" "}
-      {ch && <><a href={`${base}/ch/${ch}/#p-${n}`}>পুরো অধ্যায় পড়ুন</a> ·{" "}</>}
-      <a href={source(book, n).href}>{source(book, n).label}</a> · <ArToggle />
+<Base title={`${book.title_bn} — ${unit} ${bnNum(n)}`} description={`${book.title_bn}, ${unit} ${n}`} resume={book.id} noindex={!bn} book={{ href: `${base}/`, title: splitTitle(book.title_bn).main }}>
+  <BookNav slot="nav" book={book} chapter={ch} scroll={false} />
+  <header class="chead">
+    <p class="no">{unit} {bnNum(n)} / {bnNum(book.total)}{printed != null && `, মুদ্রিত পৃষ্ঠা ${bnNum(printed)}`}</p>
+    <p class="small links">
+      {ch && <a href={`${base}/ch/${ch}/#p-${n}`}>পুরো অধ্যায়ে পড়ুন</a>}
+      <a href={source(book, n).href}>{source(book, n).label}</a>
     </p>
-    <Pager {...pager} compact />
-  </div>
-  <div class="progress" aria-hidden="true"><span style={`width:${(n / book.total) * 100}%`}></span></div>
-  <MtWarning compact />
+    <MtWarning />
+  </header>
   <div class="cols">
     <section class="text" lang="bn" data-pagefind-body={bn ? "" : undefined} data-pagefind-meta={`title:${book.title_bn} — ${unit} ${bnNum(n)}`}>
       {bn ? <Fragment set:html={renderBlocks(bn)} /> : <p class="missing">এই পৃষ্ঠার অনুবাদ এখনো হয়নি।</p>}

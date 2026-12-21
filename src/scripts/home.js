@@ -8,12 +8,13 @@ const list = document.getElementById("search-results");
 const found = document.getElementById("found");
 const titleHits = document.getElementById("title-hits");
 const books = [...document.querySelectorAll("a[data-book]")];
+const titleOf = (a) => a.querySelector(".t").firstChild.textContent;
 
 // Book titles (Bangla or Arabic) that contain the query, found at once from the list on the page.
 function matchTitles(q) {
   const ul = titleHits.querySelector("ul");
   const needle = q.trim().toLowerCase();
-  const hits = needle ? books.filter((a) => `${a.textContent} ${a.dataset.name}`.toLowerCase().includes(needle)) : [];
+  const hits = needle ? books.filter((a) => a.dataset.name.toLowerCase().includes(needle)) : [];
   ul.replaceChildren(...hits.map((a) => {
     const li = a.closest("li").cloneNode(true);
     li.querySelector("a").removeAttribute("data-book"); // so "continue reading" never picks the copy
@@ -54,16 +55,9 @@ async function run(q) {
 input.addEventListener("focus", () => load().catch(() => {}), { once: true }); // warm up; run() reports a failure
 input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => run(input.value), 250); });
 document.getElementById("search").addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(timer); run(input.value); input.blur(); }); // Enter / mobile "Go"
-const focusSearch = () => location.hash === "#search" && input.focus();
+const focusSearch = () => location.hash === "#q" && input.focus();
 focusSearch();
 addEventListener("hashchange", focusSearch); // header search button while already on the home page
-
-// Open or close every author at once.
-const shelf = [...document.querySelectorAll("details.author")];
-const toggle = document.getElementById("toggle-all");
-const label = () => { toggle.textContent = shelf.every((d) => d.open) ? "সব বন্ধ করুন" : "সব খুলুন"; };
-toggle.addEventListener("click", () => { const open = !shelf.every((d) => d.open); for (const d of shelf) d.open = open; label(); });
-for (const d of shelf) d.addEventListener("toggle", label);
 
 // Continue reading: reader.js saves last:<book id> = {url, title, mark, at}. Show the 3 most recently read books.
 const cont = document.getElementById("continue");
@@ -75,10 +69,11 @@ const seen = books
   .slice(0, 3);
 for (const { a, last } of seen) {
   const li = document.createElement("li");
-  const link = Object.assign(document.createElement("a"), { href: last.url, className: "card" });
-  const where = [...last.title.split(" — "), last.mark].filter((s) => s && s !== a.textContent).join(" · ");
-  link.append(Object.assign(document.createElement("span"), { className: "card-title", textContent: a.textContent }));
-  if (where) link.append(Object.assign(document.createElement("small"), { className: "note", textContent: where }));
+  const link = Object.assign(document.createElement("a"), { href: last.url });
+  const t = Object.assign(document.createElement("span"), { className: "t", textContent: titleOf(a) });
+  const where = [...last.title.split(" — "), last.mark].filter((s) => s && !a.dataset.name.includes(s)).join(", ");
+  if (where) t.append(Object.assign(document.createElement("small"), { textContent: where }));
+  link.append(t);
   li.append(link);
   cont.querySelector("ul").append(li);
 }

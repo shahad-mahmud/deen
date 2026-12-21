@@ -5,14 +5,22 @@ const store = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode: preference just isn't remembered */ } },
 };
 
-// Light/dark
-document.getElementById("theme")?.addEventListener("click", () => {
-  const cur = root.dataset.theme || "light";
-  root.dataset.theme = cur === "dark" ? "light" : "dark";
-  store.set("theme", root.dataset.theme);
+// Theme: "auto" follows the phone or computer; the others are fixed.
+const themes = [...document.querySelectorAll("[data-theme-pick]")];
+const syncTheme = () => {
+  const cur = root.dataset.theme || "auto";
+  for (const b of themes) b.setAttribute("aria-checked", String(b.dataset.themePick === cur));
+};
+for (const b of themes) b.addEventListener("click", () => {
+  const t = b.dataset.themePick;
+  if (t === "auto") delete root.dataset.theme;
+  else root.dataset.theme = t;
+  store.set("theme", t);
+  syncTheme();
 });
+syncTheme();
 
-// Text size (A− / A+)
+// Text size
 for (const btn of document.querySelectorAll("[data-fs]")) {
   btn.addEventListener("click", () => {
     const now = parseFloat(getComputedStyle(document.body).fontSize);
@@ -22,18 +30,46 @@ for (const btn of document.querySelectorAll("[data-fs]")) {
   });
 }
 
-// Arabic column on/off
+// Arabic beside the translation
 const ar = document.getElementById("ar-toggle");
-if (ar) {
-  const sync = () => ar.setAttribute("aria-pressed", String(root.dataset.ar === "on"));
-  sync();
-  ar.addEventListener("click", () => {
-    if (root.dataset.ar === "on") delete root.dataset.ar;
-    else root.dataset.ar = "on";
-    store.set("ar", root.dataset.ar || "off");
-    sync();
+const syncAr = () => ar.setAttribute("aria-checked", String(root.dataset.ar === "on"));
+syncAr();
+ar.addEventListener("click", () => {
+  if (root.dataset.ar === "on") delete root.dataset.ar;
+  else root.dataset.ar = "on";
+  store.set("ar", root.dataset.ar || "off");
+  syncAr();
+});
+
+// The top bar steps aside while reading down and comes back on the way up; a thin line shows how far through the page.
+const bar = document.getElementById("bar");
+const progress = document.getElementById("progress");
+let lastY = scrollY, ticking = false;
+addEventListener("scroll", () => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    const y = scrollY;
+    if (Math.abs(y - lastY) > 6) bar.classList.toggle("away", y > lastY && y > 80);
+    lastY = y;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    ticking = false;
   });
-}
+}, { passive: true });
+
+// Book panels: a link inside closes its panel; the contents opens at the part being read.
+for (const pop of document.querySelectorAll("[popover]")) pop.addEventListener("click", (e) => { if (e.target.closest("a")) pop.hidePopover(); });
+const toc = document.getElementById("toc");
+toc?.addEventListener("toggle", (e) => {
+  if (e.newState !== "open") return;
+  const page = [...document.querySelectorAll(".pmark")].filter((m) => m.getBoundingClientRect().top < 140).at(-1)?.id.slice(2);
+  const parts = [...toc.querySelectorAll("li[data-page]")];
+  for (const li of parts) li.removeAttribute("aria-current");
+  const now = page ? parts.filter((li) => +li.dataset.page <= +page).at(-1) : null;
+  now?.setAttribute("aria-current", "true");
+  (now ?? toc.querySelector("li[aria-current]"))?.scrollIntoView({ block: "center" });
+});
 
 // Previous/next with arrow keys and horizontal swipe; targets are the pager's rel links.
 const go = (rel) => {
@@ -78,8 +114,8 @@ if (resume) {
     const last = JSON.parse(store.get(`last:${resume.dataset.book}`) || "null");
     if (last?.url) {
       resume.href = last.url;
-      const book = document.querySelector("h1")?.textContent; // the label shows where, not the book's own title again
-      resume.querySelector("small").textContent = [...last.title.split(" — "), last.mark].filter((s) => s && s !== book).join(" · ");
+      const book = resume.dataset.title; // the label shows where, not the book's own title again
+      resume.querySelector("small").textContent = [...last.title.split(" — "), last.mark].filter((s) => s && s !== book).join(", ");
       resume.hidden = false;
     }
   } catch { /* corrupt entry: just don't offer resume */ }
