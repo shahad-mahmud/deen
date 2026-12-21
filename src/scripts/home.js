@@ -5,6 +5,22 @@ const bnNum = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭�
 const input = document.getElementById("q");
 const status = document.getElementById("search-status");
 const list = document.getElementById("search-results");
+const found = document.getElementById("found");
+const titleHits = document.getElementById("title-hits");
+const books = [...document.querySelectorAll("a[data-book]")];
+
+// Book titles (Bangla or Arabic) that contain the query, found at once from the list on the page.
+function matchTitles(q) {
+  const ul = titleHits.querySelector("ul");
+  const needle = q.trim().toLowerCase();
+  const hits = needle ? books.filter((a) => `${a.textContent} ${a.dataset.name}`.toLowerCase().includes(needle)) : [];
+  ul.replaceChildren(...hits.map((a) => {
+    const li = a.closest("li").cloneNode(true);
+    li.querySelector("a").removeAttribute("data-book"); // so "continue reading" never picks the copy
+    return li;
+  }));
+  titleHits.hidden = hits.length === 0;
+}
 let pagefind, timer, seq = 0;
 const PAGEFIND = "/pagefind/pagefind.js"; // a variable, so Vite (astro dev) doesn't try to resolve it
 // A failed load is forgotten, so the next search tries again (e.g. after a dropped connection).
@@ -13,6 +29,8 @@ const load = () => (pagefind ??= import(/* @vite-ignore */ PAGEFIND).catch((e) =
 async function run(q) {
   const mine = ++seq; // a slower earlier query must not overwrite a newer one
   list.replaceChildren();
+  matchTitles(q);
+  found.hidden = !q.trim();
   if (!q.trim()) { status.textContent = ""; return; }
   status.textContent = "খোঁজা হচ্ছে…";
   try {
@@ -40,20 +58,28 @@ const focusSearch = () => location.hash === "#search" && input.focus();
 focusSearch();
 addEventListener("hashchange", focusSearch); // header search button while already on the home page
 
+// Open or close every author at once.
+const shelf = [...document.querySelectorAll("details.author")];
+const toggle = document.getElementById("toggle-all");
+const label = () => { toggle.textContent = shelf.every((d) => d.open) ? "সব বন্ধ করুন" : "সব খুলুন"; };
+toggle.addEventListener("click", () => { const open = !shelf.every((d) => d.open); for (const d of shelf) d.open = open; label(); });
+for (const d of shelf) d.addEventListener("toggle", label);
+
 // Continue reading: reader.js saves last:<book id> = {url, title, mark, at}. Show the 3 most recently read books.
 const cont = document.getElementById("continue");
 const read = (id) => { try { return JSON.parse(localStorage.getItem(`last:${id}`) || "null"); } catch { return null; } };
-const seen = [...document.querySelectorAll("a[data-book]")]
+const seen = books
   .map((a) => ({ a, last: read(a.dataset.book) }))
   .filter((x) => typeof x.last?.url === "string" && typeof x.last.title === "string")
   .sort((x, y) => (y.last.at || 0) - (x.last.at || 0))
   .slice(0, 3);
 for (const { a, last } of seen) {
   const li = document.createElement("li");
-  const link = Object.assign(document.createElement("a"), { href: last.url, textContent: a.textContent });
+  const link = Object.assign(document.createElement("a"), { href: last.url, className: "card" });
   const where = [...last.title.split(" — "), last.mark].filter((s) => s && s !== a.textContent).join(" · ");
+  link.append(Object.assign(document.createElement("span"), { className: "card-title", textContent: a.textContent }));
+  if (where) link.append(Object.assign(document.createElement("small"), { className: "note", textContent: where }));
   li.append(link);
-  if (where) li.append(Object.assign(document.createElement("small"), { className: "note", textContent: ` — ${where}` }));
   cont.querySelector("ul").append(li);
 }
 cont.hidden = seen.length === 0;
