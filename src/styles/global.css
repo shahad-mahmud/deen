@@ -2,8 +2,10 @@
 :root{--paper:#fbfbf9;--ink:#1d1e1c;--soft:#5b5f5a;--faint:#979b95;--rule:#e4e5e1;--accent:#2b4e7a;--hl:#fbeeb0;--measure:34em;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme]){--paper:#141516;--ink:#d5d6d1;--soft:#a1a49e;--faint:#6c706b;--rule:#2a2c2e;--accent:#9cb8dc;--hl:#4a4126;color-scheme:dark}}
 :root[data-theme="light"]{--paper:#fbfbf9;--ink:#1d1e1c;--soft:#5b5f5a;--faint:#979b95;--rule:#e4e5e1;--accent:#2b4e7a;--hl:#fbeeb0;color-scheme:light}
-:root[data-theme="sepia"]{--paper:#f4ede1;--ink:#2e271e;--soft:#6a5e4e;--faint:#a29682;--rule:#e1d6c3;--accent:#3a5b82;--hl:#efd995;color-scheme:light}
+:root[data-theme="parchment"]{--paper:#f2e8d5;--ink:#2d2417;--soft:#6b5b45;--faint:#a08f75;--rule:#dfd0b5;--accent:#7d4520;--hl:#e9d08a;color-scheme:light}
 :root[data-theme="dark"]{--paper:#141516;--ink:#d5d6d1;--soft:#a1a49e;--faint:#6c706b;--rule:#2a2c2e;--accent:#9cb8dc;--hl:#4a4126;color-scheme:dark}
+/* pure black for OLED screens: unlit pixels, softer ink to cut glare */
+:root[data-theme="black"]{--paper:#000;--ink:#c8c9c4;--soft:#8e918b;--faint:#5c5f5a;--rule:#1d1e1f;--accent:#8daed6;--hl:#3b3420;color-scheme:dark}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:64px}
@@ -37,8 +39,10 @@ h1,h2,h3{font-weight:700;line-height:1.4;margin:0}
 .prefs{position:fixed;inset:auto 12px 12px auto;top:56px;margin:0;width:min(22rem,calc(100vw - 24px));height:max-content;padding:8px 16px;border:1px solid var(--rule);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 12px 40px rgb(0 0 0/.14)}
 .pref{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font-size:.85rem}
 .pref+.pref{border-top:1px solid var(--rule)}
+.pref.col{flex-direction:column;align-items:stretch;gap:8px}
+.pref.col .seg{justify-content:flex-start}
 .seg{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
-.seg button{border:1px solid var(--rule);background:none;border-radius:999px;padding:4px 12px;font-size:.82rem;cursor:pointer;line-height:1.6}
+.seg button{border:1px solid var(--rule);background:none;border-radius:999px;padding:4px 10px;font-size:.78rem;cursor:pointer;line-height:1.6}
 .seg button[aria-checked="true"]{border-color:var(--accent);color:var(--accent);font-weight:700}
 .ar-on,:root[data-ar="on"] .ar-off{display:none}
 :root[data-ar="on"] .ar-on{display:inline}
