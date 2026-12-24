@@ -26,9 +26,14 @@ Translations are made with an AI agent (Antigravity / Gemini, Claude Code, …) 
 
 ## Add a book
 
+First pick the best edition. Turath often has a work in several editions, and a critical edition by a named editor (e.g. "ط عطاءات العلم" for Ibn al-Qayyim) is better than an old trade printing:
+
 ```bash
-python3 scripts/fetch.py <turath_book_id>   # downloads the Arabic into content/<id>/
+python3 scripts/editions.py <turath_book_id>  # lists Turath's other editions of the title, with editor and publisher
+python3 scripts/fetch.py <turath_book_id>     # downloads the Arabic into content/<id>/
 ```
+
+"Choose the edition before translating a book" in [AGENTS.md](../AGENTS.md) explains how to choose. Never add a second edition of a book that is already in `content/`.
 
 Then write `content/<id>/book.json` (Bangla title, author line, optional note, and `"added"`, today's date as `YYYY-MM-DD`; see `content/6848/book.json`) and open a PR. The home page lists the newest books by `added` and groups all books by the Bangla author line, so write the author exactly as the author's other books have it. If the book is a flat collection of numbered narrations and Turath's table of contents just lists each one, add `"flat": true`: the site then groups it into sections of 10 pages instead of one chapter per narration. Only books available on [Turath](https://app.turath.io/) are supported.
 

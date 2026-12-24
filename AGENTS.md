@@ -2,6 +2,24 @@
 
 This repo publishes Bangla translations of classical Arabic Islamic books. Before you translate or edit anything under `content/<book_id>/bn/`, read **[docs/TRANSLATING.md](docs/TRANSLATING.md)**. It holds the file format and the translation rules, and it overrides anything here when the two disagree.
 
+## Choose the edition before translating a book
+
+Turath often has the same work in several editions, and they are not equally good. Before you add a book, or start translating a book that has no `bn` pages yet, run:
+
+```bash
+python3 scripts/editions.py <turath_book_id>
+```
+
+It lists the other editions of that title on Turath, with each one's editor, publisher and Turath's notes, and marks any edition that is already in `content/`. Then:
+
+- **If a better edition exists, stop and tell the user** before fetching or translating anything. Name both editions (Turath ID, editor, publisher) and say why one is better. Let the user decide.
+- **A better edition** is a critical edition made from manuscripts by a named editor (محقق), especially one from a known scholarly project. For example, the "ط عطاءات العلم" editions of Ibn al-Qayyim (al-Islahi, Uzayr Shams, al-Nushayri, …) are better than older trade printings such as "ط العلمية" or "ط دار المعرفة". These older printings often drop whole lines and misread words. An edition with no named editor, or a reprint by Dar al-Kutub al-Ilmiyya, is usually the weaker choice.
+- **Read Turath's `(تنبيه)` notes** in the book's details. They may say that a text is wrongly attributed or is an old, superseded version, as with `6848`.
+- **Never translate two editions of the same work.** If `editions.py` marks another edition as already in `content/`, tell the user and continue that book instead.
+- **If no better edition exists**, say so in one line and carry on.
+
+To compare two editions in detail, check whether one has lines the other lacks. A run of words missing from one edition, which usually starts and ends on the same word, is a copyist's skip. Several such skips in a short stretch mean that edition is the weaker text.
+
 ## Bulk translation: batches, each translated by one subagent and checked by two reviewers
 
 When asked to translate more than a few pages (e.g. "translate 6848 pages 51–100"), do not translate them all in one go. Work in batches:
