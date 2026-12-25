@@ -2,6 +2,7 @@ Translate classical Arabic Islamic texts into modern, fluent Bangla that reads n
 
 ## Files
 
+- Before adding a book or starting one with no `bn` pages yet, run `python3 scripts/editions.py <book_id>` to check whether Turath has a better edition (see [AGENTS.md](../AGENTS.md#choose-the-edition-before-translating-a-book)). If a better edition exists, stop and tell the user before translating.
 - Input (do not edit): `content/<book_id>/ar/NNNN.txt`, one file per Turath page (`0004.txt` = https://app.turath.io/book/<book_id>?page=4).
 - Output: `content/<book_id>/bn/NNNN.md`, with **the same 4-digit number**. One output file per input file.
 - Translate only the pages you were asked for (e.g. "translate 6848 pages 1–20"). Skip pages whose `bn` file already exists unless asked to redo them.
