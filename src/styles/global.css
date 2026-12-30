@@ -199,6 +199,18 @@ details.author ul.list{margin:0 0 12px}
 details.author ul.list>li:first-child{border-top:0}
 details.author ul.list a{padding:9px 0 9px 1em}
 
+/* parts of a book in the contents */
+ol.toc>li.part{padding:34px 0 8px;font-weight:700;color:var(--accent)}
+.nav-list li.part{padding:16px 20px 4px;font-weight:700;color:var(--accent)}
+
+ol.toc>li.in-part{padding-left:1em}
+.nav-list li.in-part>a{padding-left:32px}
+
+/* home page tabs */
+nav.tabs{display:flex;gap:2rem;margin:2rem 0 0;border-bottom:1px solid var(--rule)}
+nav.tabs a{padding:.4rem 0;margin-bottom:-1px;text-decoration:none;color:var(--faint);border-bottom:2px solid transparent}
+nav.tabs a[aria-current="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+
 /* ---------- other ---------- */
 .plain{padding:48px 0}
 .plain h1{font-size:1.5em;margin-bottom:.6em}

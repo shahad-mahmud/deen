@@ -6,8 +6,9 @@ import { loadBooks, splitTitle, type Book } from "../lib/books";
 import { byAuthor, recent } from "../lib/home";
 import { bnNum } from "../lib/render";
 
-const books = loadBooks(); // books and video talks together
-const groups = byAuthor(books);
+const books = loadBooks(); // books and video talks together, each with its own tab
+const written = books.filter((b) => !b.video);
+const talks = books.filter((b) => b.video);
 const size = (b: Book) => `${bnNum(b.total)} ${b.video ? "অংশ" : "পৃষ্ঠা"}`;
 const unfinished = (b: Book) => b.translated.size < b.total;
 const authorOf = (b: Book) => b.author_bn || b.author;
@@ -15,7 +16,7 @@ const authorOf = (b: Book) => b.author_bn || b.author;
 <Base title={SITE}>
   <section class="intro">
     <h1>{SITE}</h1>
-    <p>ক্লাসিক্যাল আরবি ইসলামি কিতাব ও আলেমদের আলোচনার বাংলা পাঠ। {bnNum(books.length)}টি কিতাব ও আলোচনা।</p>
+    <p>ক্লাসিক্যাল আরবি ইসলামি কিতাব ও আলেমদের আলোচনার বাংলা পাঠ। {bnNum(written.length)}টি কিতাব, {bnNum(talks.length)}টি বক্তৃতা।</p>
     <MtWarning />
   </section>
 
@@ -34,30 +35,51 @@ const authorOf = (b: Book) => b.author_bn || b.author;
     <ol id="search-results" class="results"></ol>
   </section>
 
+  <nav class="tabs" aria-label="বিভাগ">
+    <a href="#books" aria-current="true">বই</a><a href="#talks">বক্তৃতা</a>
+  </nav>
+
   <section id="continue" hidden>
     <h2 class="shelf-h">পড়া চালিয়ে যান</h2>
     <ul class="list"></ul>
   </section>
 
+  <div id="tab-books">
   <h2 class="shelf-h">সম্প্রতি যোগ হয়েছে</h2>
   <ul class="list">
-    {recent(books).map((b) => (
+    {recent(written).map((b) => (
       <li><a href={`/${b.id}/`}><span class="t">{splitTitle(b.title_bn).main}<small>{authorOf(b)}</small></span><span class="p">{unfinished(b) ? "অনুবাদ চলছে" : size(b)}</span></a></li>
     ))}
   </ul>
 
   <h2 class="shelf-h">লেখক অনুযায়ী</h2>
   <div class="shelf">
-    {groups.map((group) => (
+    {byAuthor(written).map((group) => (
       <details class="author">
         <summary><span class="who">{group[0].author_bn || <span class="ar" lang="ar">{group[0].author}</span>}</span><span class="n">{bnNum(group.length)}</span></summary>
         <ul class="list">
           {group.map((b) => (
-            <li><a href={`/${b.id}/`} data-book={b.id} data-name={`${b.title_bn} ${b.name}`}><span class="t">{splitTitle(b.title_bn).main}{b.video && <small>ভিডিও আলোচনা</small>}</span><span class="p">{unfinished(b) ? "অনুবাদ চলছে" : size(b)}</span></a></li>
+            <li><a href={`/${b.id}/`} data-book={b.id} data-name={`${b.title_bn} ${b.name}`}><span class="t">{splitTitle(b.title_bn).main}</span><span class="p">{unfinished(b) ? "অনুবাদ চলছে" : size(b)}</span></a></li>
           ))}
         </ul>
       </details>
     ))}
+  </div>
+  </div>
+
+  <div id="tab-talks" hidden>
+  <div class="shelf">
+    {byAuthor(talks).map((group) => (
+      <details class="author" open>
+        <summary><span class="who">{group[0].author_bn || <span class="ar" lang="ar">{group[0].author}</span>}</span><span class="n">{bnNum(group.length)}</span></summary>
+        <ul class="list">
+          {group.map((b) => (
+            <li><a href={`/${b.id}/`} data-book={b.id} data-name={`${b.title_bn} ${b.name}`}><span class="t">{splitTitle(b.title_bn).main}</span><span class="p">{unfinished(b) ? "অনুবাদ চলছে" : size(b)}</span></a></li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
   </div>
   <script src="../scripts/home.js"></script>
 </Base>

@@ -59,6 +59,19 @@ const focusSearch = () => location.hash === "#q" && input.focus();
 focusSearch();
 addEventListener("hashchange", focusSearch); // header search button while already on the home page
 
+// Tabs: বই, বক্তৃতা. The hash keeps the choice across reload and back.
+const tabs = [...document.querySelectorAll(".tabs a")];
+const showTab = () => {
+  if (location.hash === "#q") return; // header search button: leave the tab as it is
+  const current = tabs.find((a) => a.hash === location.hash) || tabs[0];
+  for (const a of tabs) {
+    a.setAttribute("aria-current", String(a === current));
+    document.getElementById(`tab-${a.hash.slice(1)}`).hidden = a !== current;
+  }
+};
+showTab();
+addEventListener("hashchange", showTab);
+
 // Continue reading: reader.js saves last:<book id> = {url, title, mark, at}. Show the 3 most recently read books.
 const cont = document.getElementById("continue");
 const read = (id) => { try { return JSON.parse(localStorage.getItem(`last:${id}`) || "null"); } catch { return null; } };

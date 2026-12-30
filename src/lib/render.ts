@@ -14,7 +14,7 @@ export function renderBlocks(text: string): string {
     .trim()
     .split(/\n\s*\n/)
     .map((b) => b.trim())
-    .filter(Boolean)
+    .filter((b) => b && b !== "[খালি পৃষ্ঠা]") // placeholder for a blank page
     .map((block) => {
       let tag = "p";
       let body = block;
