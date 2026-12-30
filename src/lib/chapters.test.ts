@@ -71,3 +71,10 @@ test("buildChapters merges a heading-only chapter into the next, keeping repeate
   assert.equal(c.part, "P");
   assert.deepEqual(c.subs.map((s) => s.title_ar), ["One", "S", "S"]);
 });
+
+test("buildChapters splits a long chapter at its second-level headings, under the chapter as a part", () => {
+  const ar = (n: number) => (n === 1 ? "## Big\n\nintro" : n === 2 ? "## A\n\na" : n === 50 ? "## Small\n\ns" : "text");
+  const t = [{ title: "Big", level: 1, page: 1 }, { title: "A", level: 2, page: 2 }, { title: "Small", level: 1, page: 50 }];
+  const ch = buildChapters(50, t, ar, () => null);
+  assert.deepEqual(ch.map((c) => [c.title_ar, c.part, !!c.inPart, c.subs.length]), [["Big", "Big", true, 0], ["A", undefined, true, 0], ["Small", undefined, false, 0]]);
+});

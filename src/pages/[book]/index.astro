@@ -61,7 +61,7 @@ const { main, translit } = splitTitle(book.title_bn);
         {book.chapters.map((c) => (
           <>
           {c.part && <li class="part">{c.part}</li>}
-          <li>
+          <li class:list={{ "in-part": c.inPart }}>
             <a href={`${base}/ch/${c.no}/`} class="row">
               {c.title_bn ? <span class="t">{c.title_bn}</span> : <span class="t ar" lang="ar">{c.title_ar}</span>}
               <span class="p">{done(c) === 0 ? "অনূদিত হয়নি" : printed(c.segments[0].page)}</span>

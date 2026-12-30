@@ -11,6 +11,7 @@ export type Chapter = {
   segments: Segment[];
   subs: SubHeading[];
   part?: string; // shown above this chapter in the contents
+  inPart?: boolean; // indented under the last part label
 };
 
 // A heading glued to a paragraph (no blank line) is a title highlighted inside a report (e.g. book 13113),
@@ -40,8 +41,14 @@ function merge(stub: Chapter, next: Chapter): Chapter {
     else segments[segments.length - 1] = { page: s.page, ar: `${last.ar}\n\n${s.ar}`, bn: last.bn == null || s.bn == null ? null : `${last.bn}\n\n${s.bn}` };
   }
   const join = (a: string | null, b: string | null) => (a && b ? (a === b ? a : `${a} - ${b}`) : b ?? a);
-  return { ...next, title_ar: join(stub.title_ar, next.title_ar)!, title_bn: join(stub.title_bn, next.title_bn), part: next.part ?? stub.part, segments, subs: [...stub.subs, ...next.subs] };
+  const labelled = stub.part === (stub.title_bn ?? stub.title_ar);
+  const title_ar = labelled ? next.title_ar : join(stub.title_ar, next.title_ar)!;
+  const title_bn = labelled ? next.title_bn : join(stub.title_bn, next.title_bn);
+  return { ...next, title_ar, title_bn, inPart: next.inPart || stub.inPart, part: next.part ?? stub.part, segments, subs: [...stub.subs, ...next.subs] };
 }
+
+// A top-level Turath chapter longer than this many pages is split at its second-level headings.
+const LONG = 40;
 
 // A flat collection of numbered narrations (book.json "flat": true) has no chapters; Turath's TOC there
 // just lists each narration's opening words. Group every `size` pages, titled by the narration numbers in them.
@@ -86,10 +93,20 @@ export function buildChapters(
   };
 
   type Point = { page: number; idx: number | null };
-  const starts: { at: Point; title_ar: string; title_bn: string | null; part?: string }[] = [
+  const starts: { at: Point; title_ar: string; title_bn: string | null; part?: string; inPart?: boolean }[] = [
     { at: { page: 1, idx: null }, title_ar: "مقدمة", title_bn: "ভূমিকা" },
-    ...pos.filter((h) => h.level === 1).map((h) => ({ at: { page: h.page, idx: h.idx }, title_ar: h.title, title_bn: h.title_bn ?? bnTitle(h.page, h.idx), part: h.part })),
   ];
+  const tops = pos.filter((h) => h.level === 1);
+  tops.forEach((top, k) => {
+    const next = tops[k + 1];
+    const inside = pos.slice(pos.indexOf(top) + 1, next ? pos.indexOf(next) : pos.length);
+    const long = (next?.page ?? total + 1) - top.page > LONG && inside.some((h) => h.level === 2);
+    for (const h of [top, ...(long ? inside.filter((h) => h.level === 2) : [])]) {
+      const title_bn = h.title_bn ?? bnTitle(h.page, h.idx);
+      const part = long && h === top ? title_bn ?? h.title : h.part;
+      starts.push({ at: { page: h.page, idx: h.idx }, title_ar: h.title, title_bn, part, inPart: long });
+    }
+  });
 
   const chapters: Chapter[] = [];
   starts.forEach((s, k) => {
@@ -113,10 +130,10 @@ export function buildChapters(
       if (!a.trim()) continue;
       segments.push({ page: n, ar: a, bn: b });
       for (const h of pos)
-        if (h.page === n && h.level > 1 && h.idx >= lo && h.idx < hi)
+        if (h.page === n && h.level > 1 && h.idx >= lo && h.idx < hi && !starts.some((x) => x.at.page === n && x.at.idx === h.idx))
           subs.push({ title_ar: h.title, title_bn: bnTitle(n, h.idx) ?? h.title_bn ?? null, page: n });
     }
-    if (segments.length) chapters.push({ no: 0, title_ar: s.title_ar, title_bn: s.title_bn, segments, subs, part: s.part });
+    if (segments.length) chapters.push({ no: 0, title_ar: s.title_ar, title_bn: s.title_bn, segments, subs, part: s.part, inPart: s.inPart });
   });
   for (let i = chapters.length - 2; i >= 0; i--)
     if (isStub(chapters[i])) chapters.splice(i, 2, merge(chapters[i], chapters[i + 1]));
