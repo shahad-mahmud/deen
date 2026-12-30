@@ -114,7 +114,7 @@ button.bar-title:hover{color:var(--ink);background:var(--rule)}
 :root[data-ar="on"] .ar-col{display:block}
 @media (max-width:899px){:root[data-ar="on"] .text.ar{order:-1;padding-bottom:16px;border-bottom:1px dashed var(--rule)}}
 @media (min-width:900px){
-  :root[data-ar="on"] main{max-width:calc(2 * var(--measure) + 80px)}
+  :root[data-ar="on"] main:has(.cols){max-width:calc(2 * var(--measure) + 80px)}
   :root[data-ar="on"] .cols{grid-template-columns:1fr 1fr;gap:40px}
   :root[data-ar="on"] .pmark{position:static;margin:.4em 0 .4em auto}
 }
