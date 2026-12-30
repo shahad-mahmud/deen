@@ -55,3 +55,26 @@ test("a book read as one chapter keeps its headings as topics", () => {
   assert.deepEqual(ch[0].segments.map((s) => s.page), [1, 2, 3, 4]);
   assert.deepEqual(ch[0].subs.map((s) => [s.page, s.title_bn ?? s.title_ar]), [[2, "অধ্যায় ১"], [3, "S1"], [3, "H2"]]);
 });
+
+test("buildChapters merges a heading-only chapter into the next, keeping repeated sub-headings", () => {
+  const ar: Record<number, string> = { 1: "## Book\n\n## One\n\ntext\n\n## One\n\n## S\n\na\n\n## S\n\nb" };
+  const t = [
+    { title: "Book", level: 1, page: 1, part: "P" },
+    { title: "One", level: 1, page: 1 },
+    { title: "One", level: 2, page: 1 },
+    { title: "S", level: 2, page: 1 },
+    { title: "S", level: 2, page: 1 },
+  ];
+  const [c, ...rest] = buildChapters(1, t, (n) => ar[n], () => null);
+  assert.equal(rest.length, 0);
+  assert.equal(c.title_ar, "Book - One");
+  assert.equal(c.part, "P");
+  assert.deepEqual(c.subs.map((s) => s.title_ar), ["One", "S", "S"]);
+});
+
+test("buildChapters splits a long chapter at its second-level headings, under the chapter as a part", () => {
+  const ar = (n: number) => (n === 1 ? "## Big\n\nintro" : n === 2 ? "## A\n\na" : n === 50 ? "## Small\n\ns" : "text");
+  const t = [{ title: "Big", level: 1, page: 1 }, { title: "A", level: 2, page: 2 }, { title: "Small", level: 1, page: 50 }];
+  const ch = buildChapters(50, t, ar, () => null);
+  assert.deepEqual(ch.map((c) => [c.title_ar, c.part, !!c.inPart, c.subs.length]), [["Big", "Big", true, 0], ["A", undefined, true, 0], ["Small", undefined, false, 0]]);
+});

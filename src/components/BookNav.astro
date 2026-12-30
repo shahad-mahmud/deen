@@ -26,7 +26,9 @@ const here = (n: number) => (scroll && chapter === n ? `#p-` : `${base}/ch/${n}/
   ) : (
     <ol class="nav-list">
       {book.chapters.map((c) => (
-        <li aria-current={c.no === chapter ? "true" : undefined}>
+        <>
+        {c.part && <li class="part">{c.part}</li>}
+        <li class:list={{ "in-part": c.inPart }} aria-current={c.no === chapter ? "true" : undefined}>
           <a href={`${base}/ch/${c.no}/`}>{c.title_bn ?? <span class="ar" lang="ar">{c.title_ar}</span>}<span class="p">{printed(c.segments[0].page)}</span></a>
           {c.no === chapter && c.subs.length > 0 && (
             <ol>
@@ -34,6 +36,7 @@ const here = (n: number) => (scroll && chapter === n ? `#p-` : `${base}/ch/${n}/
             </ol>
           )}
         </li>
+        </>
       ))}
     </ol>
   )}
