@@ -1,7 +1,7 @@
 // Groups Turath pages into chapters (level-1 TOC headings) so a chapter reads continuously.
 // Pure functions only; books.ts feeds them file contents.
 
-export type TocHeading = { title: string; level: number; page: number; title_bn?: string };
+export type TocHeading = { title: string; level: number; page: number; title_bn?: string; part?: string }; // part: contents label above this chapter
 export type Segment = { page: number; ar: string; bn: string | null }; // bn null = not translated yet
 export type SubHeading = { title_ar: string; title_bn: string | null; page: number };
 export type Chapter = {
@@ -10,6 +10,7 @@ export type Chapter = {
   title_bn: string | null;
   segments: Segment[];
   subs: SubHeading[];
+  part?: string; // shown above this chapter in the contents
 };
 
 // A heading glued to a paragraph (no blank line) is a title highlighted inside a report (e.g. book 13113),
@@ -24,6 +25,22 @@ export function slice(t: string, from: number | null, to: number | null): string
   const bs = blocks(t);
   const hi = bs.flatMap((b, i) => (isHead(b) ? [i] : []));
   return bs.slice(from == null ? 0 : hi[from], to == null ? bs.length : hi[to]).join("\n\n");
+}
+
+// A chapter that is only its heading (perhaps with a basmalah) reads as an empty page: it joins the next one.
+const BASMALAH = /^\**(﷽|(بسم الله|বিসমিল্লাহ)[^\n]{0,60})\**$/;
+const isStub = (c: Chapter) =>
+  c.segments.every((s) => blocks(s.bn ?? s.ar).every((b) => isHead(b) || BASMALAH.test(b.replace(/[\u064B-\u0652]/g, ""))));
+
+function merge(stub: Chapter, next: Chapter): Chapter {
+  const segments = [...stub.segments];
+  for (const s of next.segments) {
+    const last = segments.at(-1)!;
+    if (last.page !== s.page) segments.push(s);
+    else segments[segments.length - 1] = { page: s.page, ar: `${last.ar}\n\n${s.ar}`, bn: last.bn == null || s.bn == null ? null : `${last.bn}\n\n${s.bn}` };
+  }
+  const join = (a: string | null, b: string | null) => (a && b ? (a === b ? a : `${a} - ${b}`) : b ?? a);
+  return { ...next, title_ar: join(stub.title_ar, next.title_ar)!, title_bn: join(stub.title_bn, next.title_bn), part: next.part ?? stub.part, segments, subs: [...stub.subs, ...next.subs] };
 }
 
 // A flat collection of numbered narrations (book.json "flat": true) has no chapters; Turath's TOC there
@@ -69,9 +86,9 @@ export function buildChapters(
   };
 
   type Point = { page: number; idx: number | null };
-  const starts: { at: Point; title_ar: string; title_bn: string | null }[] = [
+  const starts: { at: Point; title_ar: string; title_bn: string | null; part?: string }[] = [
     { at: { page: 1, idx: null }, title_ar: "مقدمة", title_bn: "ভূমিকা" },
-    ...pos.filter((h) => h.level === 1).map((h) => ({ at: { page: h.page, idx: h.idx }, title_ar: h.title, title_bn: h.title_bn ?? bnTitle(h.page, h.idx) })),
+    ...pos.filter((h) => h.level === 1).map((h) => ({ at: { page: h.page, idx: h.idx }, title_ar: h.title, title_bn: h.title_bn ?? bnTitle(h.page, h.idx), part: h.part })),
   ];
 
   const chapters: Chapter[] = [];
@@ -99,8 +116,10 @@ export function buildChapters(
         if (h.page === n && h.level > 1 && h.idx >= lo && h.idx < hi)
           subs.push({ title_ar: h.title, title_bn: bnTitle(n, h.idx) ?? h.title_bn ?? null, page: n });
     }
-    if (segments.length) chapters.push({ no: 0, title_ar: s.title_ar, title_bn: s.title_bn, segments, subs });
+    if (segments.length) chapters.push({ no: 0, title_ar: s.title_ar, title_bn: s.title_bn, segments, subs, part: s.part });
   });
+  for (let i = chapters.length - 2; i >= 0; i--)
+    if (isStub(chapters[i])) chapters.splice(i, 2, merge(chapters[i], chapters[i + 1]));
   chapters.forEach((c, i) => (c.no = i + 1));
   return chapters;
 }

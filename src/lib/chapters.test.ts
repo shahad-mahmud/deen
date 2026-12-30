@@ -55,3 +55,19 @@ test("a book read as one chapter keeps its headings as topics", () => {
   assert.deepEqual(ch[0].segments.map((s) => s.page), [1, 2, 3, 4]);
   assert.deepEqual(ch[0].subs.map((s) => [s.page, s.title_bn ?? s.title_ar]), [[2, "অধ্যায় ১"], [3, "S1"], [3, "H2"]]);
 });
+
+test("buildChapters merges a heading-only chapter into the next, keeping repeated sub-headings", () => {
+  const ar: Record<number, string> = { 1: "## Book\n\n## One\n\ntext\n\n## One\n\n## S\n\na\n\n## S\n\nb" };
+  const t = [
+    { title: "Book", level: 1, page: 1, part: "P" },
+    { title: "One", level: 1, page: 1 },
+    { title: "One", level: 2, page: 1 },
+    { title: "S", level: 2, page: 1 },
+    { title: "S", level: 2, page: 1 },
+  ];
+  const [c, ...rest] = buildChapters(1, t, (n) => ar[n], () => null);
+  assert.equal(rest.length, 0);
+  assert.equal(c.title_ar, "Book - One");
+  assert.equal(c.part, "P");
+  assert.deepEqual(c.subs.map((s) => s.title_ar), ["One", "S", "S"]);
+});

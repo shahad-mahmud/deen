@@ -59,6 +59,8 @@ const { main, translit } = splitTitle(book.title_bn);
       <h2 class="toc-h">সূচিপত্র</h2>
       <ol class="toc">
         {book.chapters.map((c) => (
+          <>
+          {c.part && <li class="part">{c.part}</li>}
           <li>
             <a href={`${base}/ch/${c.no}/`} class="row">
               {c.title_bn ? <span class="t">{c.title_bn}</span> : <span class="t ar" lang="ar">{c.title_ar}</span>}
@@ -75,6 +77,7 @@ const { main, translit } = splitTitle(book.title_bn);
               </details>
             )}
           </li>
+          </>
         ))}
       </ol>
     </>
